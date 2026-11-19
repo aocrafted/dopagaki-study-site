@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Dopagaki Study は、選んだアプリを開く前にカードで勉強する iPhone・iPad アプリです。">
+  <title>Dopagaki Study</title>
+  <style>
+    :root { color-scheme: light; --paper: #f6f5fa; --ink: #201a32; --muted: #5c556d; --line: #dcd7e8; --accent: #492a85; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font: 1rem/1.8 system-ui, sans-serif; }
+    main, .bar { width: min(100% - 2rem, 44rem); margin-inline: auto; }
+    header { border-bottom: 1px solid var(--line); }
+    .bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; padding-block: .85rem; }
+    a { color: var(--accent); text-underline-offset: .2em; }
+    a:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+    nav a { display: inline-block; padding: .35rem 0; }
+    section { padding-block: clamp(2rem, 7vw, 4rem); }
+    #en { border-top: 1px solid var(--line); }
+    h1, h2 { margin: 0 0 .7rem; line-height: 1.15; letter-spacing: -.03em; }
+    h1 { font-size: clamp(2.1rem, 7vw, 4rem); }
+    h2 { font-size: clamp(1.65rem, 5vw, 2.3rem); }
+    p { margin: .75rem 0; color: var(--muted); }
+    .links { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: .75rem; margin-top: 1.5rem; }
+    .links a { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; background: white; border: 1px solid var(--line); border-radius: .75rem; padding: .9rem 1rem; font-weight: 650; }
+    .links a:hover { border-color: var(--accent); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="bar">
+      <strong>Dopagaki Study</strong>
+      <nav aria-label="言語"><a href="#en" lang="en">English</a></nav>
+    </div>
+  </header>
+  <main>
+    <section id="ja">
+      <h1>Dopagaki Study</h1>
+      <p>選んだアプリを開く前に、カードで勉強する iPhone・iPad アプリです。スクリーンタイムでアプリをブロックし、設定した学習ノルマを達成すると一時的に解除できます。</p>
+      <p>自分でカードを作ったり、手持ちのデッキを取り込んだりできます。</p>
+      <nav class="links" aria-label="関連ページ">
+        <a href="privacy.html">プライバシーポリシー <span aria-hidden="true">↗</span></a>
+        <a href="support.html">サポート <span aria-hidden="true">↗</span></a>
+      </nav>
+    </section>
+    <section id="en" lang="en">
+      <h2>Dopagaki Study</h2>
+      <p>Study flashcards before opening selected apps on your iPhone or iPad. Dopagaki Study uses Screen Time to block those apps. Once you meet your study goal, you can unlock them temporarily.</p>
+      <p>Create your own cards or import a deck you already use.</p>
+      <nav class="links" aria-label="Related pages">
+        <a href="privacy.html#en">Privacy Policy <span aria-hidden="true">↗</span></a>
+        <a href="support.html#en">Support <span aria-hidden="true">↗</span></a>
+      </nav>
+      <p><a href="#ja" lang="ja">日本語へ戻る</a></p>
+    </section>
+  </main>
+</body>
+</html>

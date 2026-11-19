@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Dopagaki Study のブロック解除、iCloud 同期、カードの取り込み、データの削除に関するよくある質問。">
+  <title>サポート | Dopagaki Study</title>
+  <style>
+    :root { color-scheme: light; --paper: #f6f5fa; --ink: #201a32; --muted: #5c556d; --line: #dcd7e8; --accent: #492a85; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font: 1rem/1.8 system-ui, sans-serif; }
+    main, .bar { width: min(100% - 2rem, 44rem); margin-inline: auto; }
+    header { border-bottom: 1px solid var(--line); }
+    .bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; padding-block: .85rem; }
+    nav { display: flex; flex-wrap: wrap; gap: 0 1rem; }
+    a { color: var(--accent); text-underline-offset: .2em; overflow-wrap: anywhere; }
+    a:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+    .bar a { display: inline-block; padding: .35rem 0; }
+    main > section { padding-block: clamp(2rem, 6vw, 3rem); }
+    #en { border-top: 1px solid var(--line); }
+    h1, #en > h2 { margin: 0 0 .65rem; font-size: clamp(1.8rem, 6vw, 2.65rem); line-height: 1.25; }
+    .faq { display: grid; gap: .75rem; }
+    .faq section { background: white; border: 1px solid var(--line); border-radius: .75rem; padding: 1rem clamp(1rem, 4vw, 1.5rem); }
+    .faq h2, .faq h3, .contact h2, .contact h3 { margin: 0 0 .5rem; font-size: 1.15rem; line-height: 1.5; }
+    .faq p, .contact p, ul, ol { margin: .55rem 0 0; }
+    ul, ol { padding-inline-start: 1.5rem; }
+    li + li { margin-top: .35rem; }
+    .contact { margin-top: 1.5rem; padding: 1rem 1.25rem; background: #ede8f7; border-radius: .75rem; }
+    .contact p { color: var(--muted); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="bar">
+      <a href="index.html">Dopagaki Study</a>
+      <nav aria-label="ページの案内">
+        <a href="privacy.html">プライバシーポリシー</a>
+        <a href="#en" lang="en">English</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <section id="ja">
+      <h1>サポート</h1>
+      <div class="faq">
+        <section>
+          <h2>ブロックが外れないときは？</h2>
+          <ol>
+            <li>ブロック画面で「問題を解く」を押し、届いた通知をタップします。通知が出なければ、ホーム画面から Dopagaki Study（Dopa）を開いてください。</li>
+            <li>学習ノルマを達成したら、解除画面の鍵を長押しします。「解除しました」と表示されたら、対象のアプリを開けます。</li>
+          </ol>
+          <p>その日の解除回数や合計時間を使い切っている場合は、次の日の開始をお待ちください。急いで使いたいときは、設定の「緊急解除」にあるエマージェンシーパスで、ブロックしたアプリを1日1回、15分間開けます。</p>
+        </section>
+
+        <section>
+          <h2>iCloud の同期が合わないときは？</h2>
+          <ol>
+            <li>両方の端末で、同じ Apple Account で iCloud にサインインし、端末の iCloud 設定でこのアプリの利用を許可しているか確認します。iCloud の空き容量も確認してください。</li>
+            <li>両方の端末でアプリの設定にある「iCloud で同期」をオンにします。アプリスイッチャーから終了して開き直し、設定に表示される同期状況を確認してください。</li>
+          </ol>
+          <p>ブロックの設定は端末ごとに行います。CSV/TSV や Anki から取り込んだデッキの元の内容は、各端末で同じファイルから取り込んでください。</p>
+        </section>
+
+        <section>
+          <h2>カードを取り込むには？</h2>
+          <p>アプリ内の「設定」から「取り込みデッキ」を開き、ファイルに合う項目を選びます。</p>
+          <ul>
+            <li><strong>CSV/TSV</strong>　UTF-8 のファイルを選び、カードの表と裏に使う列を指定して保存します。</li>
+            <li><strong>Anki .apkg</strong>　Anki から書き出した .apkg を選び、プレビューを確認して保存します。ファイルを読み込めない場合は、Anki で「古い Anki バージョンをサポート」を選んで書き出し直してください。</li>
+            <li><strong>Dopagaki Study の .zip</strong>　「書き出したデッキを取り込む（.zip）」を選び、Dopagaki Study から書き出したファイルを指定します。同じデッキがある場合は、置き換えてよいか確認が表示されます。</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>アプリを削除できないときは？</h2>
+          <p>アプリ内の「設定」›「ロック」で「アプリを消せなくする」をオフにします。このスイッチがオンの間は、端末上のすべてのアプリの削除が制限されます。</p>
+          <p>設定がロックされている場合は、同じ画面の「設定ロックを解除する」を選び、表示される待機時間を経て解除してください。アプリ内で操作できない場合は、端末の「設定」›「スクリーンタイム」で Dopagaki Study（Dopa）へのアクセス許可を取り消してから、アプリを削除してください。</p>
+        </section>
+
+        <section id="delete-data">
+          <h2>データを削除するには？</h2>
+          <ul>
+            <li><strong>取り込んだデッキ</strong>　アプリ内の「設定」›「取り込みデッキ」で、対象の行を左にスワイプして削除します。</li>
+            <li><strong>端末上のアプリデータ</strong>　端末からアプリを削除します。ホーム画面からの非表示やアプリの取り除きではデータが残ります。<a href="https://support.apple.com/ja-jp/guide/iphone/iph248b543ca/ios">Apple のアプリ削除手順</a></li>
+            <li><strong>iCloud に同期されたデータ</strong>　同期を使っている各端末で「iCloud で同期」をオフにし、アプリを終了して開き直します。端末の「設定」›「自分の名前」›「iCloud」›「ストレージ」または「アカウントのストレージを管理」で、対象アプリのデータを削除します。残っているデータを後で再同期すると、再び iCloud に保存されることがあります。<a href="https://support.apple.com/ja-jp/guide/icloud/mm62d92d6b3e/icloud">Apple の iCloud ストレージ案内</a></li>
+            <li><strong>バックアップと書き出したファイル</strong>　必要に応じて、端末のバックアップや、自分で保存した書き出しファイルも別途削除してください。<a href="https://support.apple.com/ja-jp/108922">Apple の iCloud バックアップ管理手順</a></li>
+          </ul>
+        </section>
+      </div>
+
+      <section class="contact">
+        <h2>問い合わせ</h2>
+        <p>Dopagaki Study 開発者　<a href="mailto:aocrafted@gmail.com">aocrafted@gmail.com</a></p>
+        <p>不具合のときは、アプリのバージョン、端末の機種と OS のバージョン、起きたことをお知らせください。</p>
+      </section>
+    </section>
+
+    <section id="en" lang="en">
+      <h2>Support</h2>
+      <div class="faq">
+        <section>
+          <h3>How do I unlock a blocked app?</h3>
+          <ol>
+            <li>Tap the study button on the block screen, then tap the notification. If you don’t see a notification, open Dopagaki Study (Dopa) from the Home Screen.</li>
+            <li>Once you meet the study goal, press and hold the key on the unlock screen. After you see the unlock confirmation, open the app you wanted to use.</li>
+          </ol>
+          <p>If you’ve reached your daily unlock count or time limit, wait for your next day to start. If you need access now, the Emergency pass in the app’s settings unlocks the blocked apps for 15 minutes once per day.</p>
+        </section>
+
+        <section>
+          <h3>What if my devices are out of sync?</h3>
+          <ol>
+            <li>On both devices, check that you’re signed in to iCloud with the same Apple Account, that iCloud is enabled for the app, and that you have available iCloud storage.</li>
+            <li>Turn on Sync with iCloud in the app’s settings on both devices. Quit the app from the app switcher, reopen it and check the sync status in the app’s settings.</li>
+          </ol>
+          <p>Set up blocking on each device. For the original contents of a deck imported from CSV, TSV or Anki, import the same file on each device.</p>
+        </section>
+
+        <section>
+          <h3>How do I import cards?</h3>
+          <p>In the app’s settings, open Imported decks and choose the option for your file.</p>
+          <ul>
+            <li><strong>CSV/TSV.</strong> Choose a UTF-8 file, select the columns for the front and back of each card, then save.</li>
+            <li><strong>Anki .apkg.</strong> Choose the .apkg exported from Anki, check the preview and save. If the file won’t open, export it again from Anki with support for older Anki versions enabled.</li>
+            <li><strong>Dopagaki Study .zip.</strong> Choose Import an exported deck (.zip) and select a file exported from Dopagaki Study. If the deck already exists, you’ll be asked whether to replace it.</li>
+          </ul>
+        </section>
+
+        <section>
+          <h3>Why can’t I delete the app?</h3>
+          <p>In the app’s settings, open Lock and turn off Prevent deleting the app. This switch restricts deletion for all apps on the device while it’s on.</p>
+          <p>If those settings are locked, select Unlock settings on the same screen and follow the on-screen steps, including any waiting period. If you can’t do this in the app, revoke Screen Time access for Dopagaki Study (Dopa) under Settings › Screen Time on your device, then delete the app.</p>
+        </section>
+
+        <section id="delete-data-en">
+          <h3>How do I delete my data?</h3>
+          <ul>
+            <li><strong>Imported decks.</strong> In the app’s settings, open Imported decks and swipe left on the deck you want to delete.</li>
+            <li><strong>App data on your device.</strong> Delete the app from the device. Removing it from the Home Screen or offloading it keeps the data. <a href="https://support.apple.com/guide/iphone/iph248b543ca/ios">Apple’s instructions for deleting an app</a></li>
+            <li><strong>Data synced to iCloud.</strong> Turn off Sync with iCloud on each device that uses it, then quit and reopen the app. In your device’s settings, go to your name › iCloud › Storage or Manage Account Storage and delete the app’s data. Turning sync back on with a remaining copy may upload it again. <a href="https://support.apple.com/guide/icloud/mm62d92d6b3e/icloud">Apple’s guide to app data in iCloud</a></li>
+            <li><strong>Backups and exported files.</strong> You can also remove device backups and any export files you saved. <a href="https://support.apple.com/108922">Apple’s instructions for managing iCloud backups</a></li>
+          </ul>
+        </section>
+      </div>
+
+      <section class="contact">
+        <h3>Contact</h3>
+        <p>Dopagaki Study developer · <a href="mailto:aocrafted@gmail.com">aocrafted@gmail.com</a></p>
+        <p>To report an issue, please include your app version, device model and OS version, and what happened.</p>
+      </section>
+      <p><a href="#ja" lang="ja">日本語へ戻る</a></p>
+    </section>
+  </main>
+</body>
+</html>

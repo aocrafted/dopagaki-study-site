@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Dopagaki Study の学習データ、iCloud 同期、スクリーンタイムのデータの取り扱い。">
+  <title>プライバシーポリシー | Dopagaki Study</title>
+  <style>
+    :root { color-scheme: light; --paper: #f6f5fa; --ink: #201a32; --muted: #5c556d; --line: #dcd7e8; --accent: #492a85; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font: 1rem/1.8 system-ui, sans-serif; }
+    main, .bar { width: min(100% - 2rem, 44rem); margin-inline: auto; }
+    header { border-bottom: 1px solid var(--line); }
+    .bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; padding-block: .85rem; }
+    nav { display: flex; flex-wrap: wrap; gap: 0 1rem; }
+    a { color: var(--accent); text-underline-offset: .2em; overflow-wrap: anywhere; }
+    a:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+    .bar a { display: inline-block; padding: .35rem 0; }
+    main > section { padding-block: clamp(2rem, 6vw, 3rem); }
+    #en { border-top: 1px solid var(--line); }
+    h1, #en > h2 { margin: 0 0 .65rem; font-size: clamp(1.8rem, 6vw, 2.65rem); line-height: 1.25; }
+    .meta { color: var(--muted); margin: 0 0 1.5rem; }
+    .policy { background: white; border: 1px solid var(--line); border-radius: .9rem; padding: .3rem clamp(1rem, 4vw, 2rem); }
+    .policy h2, .policy h3 { font-size: 1.15rem; line-height: 1.5; margin: 1.45rem 0 .35rem; }
+    .policy p { margin: 0 0 .8rem; }
+    .policy p:last-child { margin-bottom: 1.5rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="bar">
+      <a href="index.html">Dopagaki Study</a>
+      <nav aria-label="ページの案内">
+        <a href="support.html">サポート</a>
+        <a href="#en" lang="en">English</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <section id="ja">
+      <h1>プライバシーポリシー</h1>
+      <p class="meta">運営者 Dopagaki Study 開発者<br>施行日 2026年11月20日</p>
+      <div class="policy">
+        <h2>学習データと iCloud 同期</h2>
+        <p>アプリは、解答したカード、日時、正誤、解答にかかった時間などを記録します。学習の振り返りや、次に復習するカードを決めるために使います。自作のカードや、取り込んだデッキも端末に保存します。</p>
+        <p>「iCloud で同期」をオンにすると、解答履歴や復習予定、復習間隔の調整に使うデータ、自作デッキ、カードの追加・編集・削除の記録、同期対象の画像や手書きなどを、Apple が運営する iCloud（CloudKit）のプライベートデータベースに保存します。同じ Apple Account を使う端末間でデータを揃えるための機能です。開発者はこのデータベースの中身を閲覧できません。</p>
+        <p>同期は初期設定ではオフです。アプリの設定でオン・オフを切り替え、アプリスイッチャーから終了して開き直すと反映されます。オフにすると同期は止まり、端末と iCloud に保存済みのデータは残ります。</p>
+
+        <h2>スクリーンタイム</h2>
+        <p>許可を受けてから、スクリーンタイムの Family Controls で受け取るトークンを使い、選択されたアプリを識別してブロックします。アプリ名やアプリ固有の ID を読み取る処理はありません。トークン、ブロック設定、解除の状態や利用時間の判定に関わる情報は、端末上のアプリと専用の拡張機能で扱い、iCloud や開発者などの外部には送信しません。</p>
+        <p>許可は端末の「設定」内の「スクリーンタイム」で取り消せます。</p>
+
+        <h2>通知・音声・写真・取り込みファイル</h2>
+        <p>学習のリマインダーやブロック画面からの案内には、許可を受けたうえで端末上の通知を使います。通知は端末の設定で停止できます。iCloud 同期では、Apple の仕組みで更新を受け取るためのバックグラウンド通知も使います。</p>
+        <p>カードに含まれる音声を再生し、カードの文章は iOS 標準の音声合成で読み上げます。マイクを使った録音や音声認識は行いません。カードに写真を加える場合は、システムの写真選択画面で選んだ画像だけを読み込みます。カメラは使いません。</p>
+        <p>取り込みでは、ファイル選択画面で選んだ CSV、TSV、Anki の .apkg、Dopagaki Study から書き出した .zip を端末上で読み、カードやメディアを保存します。取り込み元のファイルをアップロードしたり、Anki カードが参照するネット上の画像を取得したりすることはありません。「iCloud で同期」がオンのときは、取り込んだデッキ（カード・画像・音声）とその編集も、上と同じプライベートデータベースで同期します。</p>
+
+        <h2>利用状況の解析と広告</h2>
+        <p>アプリに広告や利用状況の解析・追跡機能はありません。開発者が運営するアプリ用サーバーはありません。この案内サイトには解析タグを設置していません。公開先の GitHub Pages では、GitHub がセキュリティのために閲覧者の IP アドレスを記録します。<a href="https://docs.github.com/ja/pages/getting-started-with-github-pages/what-is-github-pages#data-collection">GitHub Pages のデータ収集について</a></p>
+
+        <h2>保存と削除</h2>
+        <p>端末に保存したアプリのデータは、アプリを削除すると消えます。同期済みのデータは Apple Account の iCloud ストレージから別途削除できます。デッキや編集内容は端末のバックアップに含まれることがあります。データごとの削除方法は、<a href="support.html#delete-data">サポートの「データを削除するには？」</a>をご覧ください。</p>
+
+        <h2>問い合わせ・削除の相談</h2>
+        <p>データの取り扱いや削除については、<a href="mailto:aocrafted@gmail.com">aocrafted@gmail.com</a> へご連絡ください。メールを送ると、送信元アドレスとメールに記載した内容が開発者に届きます。</p>
+      </div>
+    </section>
+
+    <section id="en" lang="en">
+      <h2>Privacy Policy</h2>
+      <p class="meta">Operator: Dopagaki Study developer<br>Effective date: 2026年11月20日</p>
+      <div class="policy">
+        <h3>Study data and iCloud sync</h3>
+        <p>The app records which cards you answered, when you answered, whether you got them right, and how long you took. It uses these records to show your progress and schedule reviews. Cards you create and decks you import are also stored on your device.</p>
+        <p>When you turn on Sync with iCloud, the app stores answer history, review schedules, data used to adjust review intervals, decks you create, records of card additions, edits and deletions, and eligible media such as images and drawings in your private iCloud database through Apple’s CloudKit. This keeps your data in sync across devices using the same Apple Account. The developer cannot read the contents of this database.</p>
+        <p>Sync is off by default. To change it, use the switch in the app’s settings, then quit the app from the app switcher and reopen it. Turning sync off stops syncing. Data already saved on the device or in iCloud stays there.</p>
+
+        <h3>Screen Time</h3>
+        <p>With your permission, the app uses tokens provided by Screen Time’s Family Controls to identify and block the apps you select. Dopagaki Study does not read their names or bundle identifiers. The app and its extensions use these tokens, block settings, unlock status and information used to enforce time limits on your device. Dopagaki Study does not send them to iCloud, the developer or other external recipients.</p>
+        <p>You can revoke access under Screen Time in your device’s Settings.</p>
+
+        <h3>Notifications, audio, photos and imports</h3>
+        <p>If you allow notifications, the app uses local notifications for study reminders and prompts from the block screen. You can turn them off in your device’s settings. iCloud sync also uses Apple’s background notifications to receive updates.</p>
+        <p>The app plays audio included in cards and reads card text aloud using iOS text-to-speech. It does not use the microphone to record audio or recognize speech. When you add a photo to a card, the app reads the image you pick in the system photo picker. It does not use the camera.</p>
+        <p>The app processes the CSV, TSV, Anki .apkg or Dopagaki Study .zip files you select in the file picker on your device and saves the resulting cards and media. It does not upload the original import file or fetch online images referenced by Anki cards. When iCloud sync is on, imported decks (cards, images and audio) and your edits to them are also synced to the same private database.</p>
+
+        <h3>Analytics and advertising</h3>
+        <p>The app contains no ads, usage analytics or tracking. The developer operates no app server. This website uses no analytics tags. GitHub, which hosts the site on GitHub Pages, records visitors’ IP addresses for security purposes. <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection">GitHub Pages data collection</a></p>
+
+        <h3>Storage and deletion</h3>
+        <p>Deleting the app removes its data from that device. You can remove synced data separately in your Apple Account’s iCloud storage settings. Decks and edits may also be included in device backups. See <a href="support.html#delete-data-en">how to delete your data</a> for details.</p>
+
+        <h3>Contact and deletion requests</h3>
+        <p>For questions about privacy or help deleting data, email <a href="mailto:aocrafted@gmail.com">aocrafted@gmail.com</a>. If you email us, the developer receives your email address and the contents of your message.</p>
+      </div>
+      <p><a href="#ja" lang="ja">日本語へ戻る</a></p>
+    </section>
+  </main>
+</body>
+</html>
