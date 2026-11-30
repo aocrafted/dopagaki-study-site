@@ -47,7 +47,7 @@
         <p>同期は初期設定ではオフです。アプリの設定でオン・オフを切り替え、アプリスイッチャーから終了して開き直すと反映されます。オフにすると同期は止まり、端末と iCloud に保存済みのデータは残ります。</p>
 
         <h2>スクリーンタイム</h2>
-        <p>許可を受けてから、スクリーンタイムの Family Controls で受け取るトークンを使い、選択されたアプリを識別してブロックします。アプリ名やアプリ固有の ID を読み取る処理はありません。トークン、ブロック設定、解除の状態や利用時間の判定に関わる情報は、端末上のアプリと専用の拡張機能で扱い、iCloud や開発者などの外部には送信しません。</p>
+        <p>許可を受けてから、スクリーンタイムの Family Controls で受け取るトークンを使い、選択されたアプリを識別してブロックします。アプリ名やアプリ固有の ID を読み取る処理はありません。トークン、ブロック設定、解除の状態や利用時間の判定に関わる情報は、端末上のアプリと専用の拡張機能で扱い、iCloud や開発者などの外部には送信しません。ただし、下の「不具合の報告・感想」で「再ブロックの記録を付ける」をオンにして送ったときは、ブロックと解除の動作の記録（時刻・解除の長さなど）と、トークンから作った見分け用の番号を送ります（トークンそのものと、アプリやサイトの名前は送りません）。</p>
         <p>許可は端末の「設定」内の「スクリーンタイム」で取り消せます。</p>
 
         <h2>通知・音声・写真・取り込みファイル</h2>
@@ -59,9 +59,10 @@
         <p>アプリに広告や利用状況の解析・追跡機能はありません。開発者が運営するアプリ用サーバーはありません。この案内サイトには解析タグを設置していません。公開先の GitHub Pages では、GitHub がセキュリティのために閲覧者の IP アドレスを記録します。<a href="https://docs.github.com/ja/pages/getting-started-with-github-pages/what-is-github-pages#data-collection">GitHub Pages のデータ収集について</a></p>
 
         <h2>不具合の報告・感想</h2>
-        <p>アプリから報告を送ったときだけ、書いた文と、アプリの版・iOS の版・機種などの情報を受け取ります。メールで送った場合は、メールアドレスも受け取ります。</p>
-        <p>使いみちは、返信と不具合の修正だけです。受け取りと整理には Google と GitHub を、原因の調査には AI（Anthropic の Claude）を使います。</p>
-        <p>削除してほしいときは <a href="mailto:aocrafted@gmail.com">aocrafted@gmail.com</a> へご連絡ください。</p>
+        <p>アプリから報告を送ったときだけ、書いた文と、アプリと iOS の版・機種・言語・着せ替え・スクリーンタイムの許可の状態・ブロックリストとその中のアプリやサイトの数・iCloud 同期のオン／オフを受け取ります。「再ブロックの記録を付ける」をオンにしたときだけ、ブロックと解除の動作の記録（時刻・解除の長さなど）も受け取ります（アプリやサイトの名前は含みません。同じアプリ・サイト・ブロックリストを見分けるための番号を含みます）。</p>
+        <p>アプリからの報告は匿名で、メールアドレスも端末を見分ける番号も含まれないため、返信はできません。文には名前や連絡先を書かないでください。返信が必要なときは、<a href="support.html">サポート</a>のメールからご連絡ください。</p>
+        <p>使いみちは、不具合の修正と改善だけです。受け取りと整理には Google と GitHub（非公開の保管場所）を、原因の調査には AI（Anthropic の Claude）を使います。</p>
+        <p>削除してほしいときは、送った日時と内容を添えて <a href="mailto:aocrafted@gmail.com">aocrafted@gmail.com</a> へご連絡ください。</p>
 
         <h2>保存と削除</h2>
         <p>端末に保存したアプリのデータは、アプリを削除すると消えます。同期済みのデータは Apple Account の iCloud ストレージから別途削除できます。デッキや編集内容は端末のバックアップに含まれることがあります。データごとの削除方法は、<a href="support.html#delete-data">サポートの「データを削除するには？」</a>をご覧ください。</p>
@@ -81,7 +82,7 @@
         <p>Sync is off by default. To change it, use the switch in the app’s settings, then quit the app from the app switcher and reopen it. Turning sync off stops syncing. Data already saved on the device or in iCloud stays there.</p>
 
         <h3>Screen Time</h3>
-        <p>With your permission, the app uses tokens provided by Screen Time’s Family Controls to identify and block the apps you select. Dopagaki Study does not read their names or bundle identifiers. The app and its extensions use these tokens, block settings, unlock status and information used to enforce time limits on your device. Dopagaki Study does not send them to iCloud, the developer or other external recipients.</p>
+        <p>With your permission, the app uses tokens provided by Screen Time’s Family Controls to identify and block the apps you select. Dopagaki Study does not read their names or bundle identifiers. The app and its extensions use these tokens, block settings, unlock status and information used to enforce time limits on your device. Dopagaki Study does not send them to iCloud, the developer or other external recipients. If you turn on “Include the re-block log” when sending a problem report (see below), we receive a log of block and unlock activity (times, unlock lengths and similar) and identifiers derived from these tokens, but not the tokens themselves or app or site names.</p>
         <p>You can revoke access under Screen Time in your device’s Settings.</p>
 
         <h3>Notifications, audio, photos and imports</h3>
@@ -93,9 +94,10 @@
         <p>The app contains no ads, usage analytics or tracking. The developer operates no app server. This website uses no analytics tags. GitHub, which hosts the site on GitHub Pages, records visitors’ IP addresses for security purposes. <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection">GitHub Pages data collection</a></p>
 
         <h3>Problem reports and feedback</h3>
-        <p>We receive information only when you send a report from the app: what you write, plus the app version, iOS version, device model and similar technical information. If you send by email, we also receive your email address.</p>
-        <p>We use it only to reply and fix problems. We use Google and GitHub to receive and organize reports, and AI (Anthropic's Claude) to investigate causes.</p>
-        <p>To ask for deletion, contact <a href="mailto:aocrafted@gmail.com">aocrafted@gmail.com</a>.</p>
+        <p>We receive information only when you send a report from the app: what you write, plus the app and iOS versions, device model, language, theme, Screen Time permission status, number of block lists and of apps and sites in them, and whether iCloud sync is on. Only if you turn on “Include the re-block log” do we also receive a log of block and unlock activity (times, unlock lengths and similar) (it contains no app or site names, but includes numbers that tell the same app, site or block list apart).</p>
+        <p>Reports from the app are anonymous: they include no email address or device identifier, so we can’t reply. Please don’t include your name or contact details. If you need a reply, email us from the <a href="support.html">Support</a> page.</p>
+        <p>We use reports only to fix problems and improve the app. We use Google and GitHub (a private repository) to receive and organize reports, and AI (Anthropic's Claude) to investigate causes.</p>
+        <p>To ask for deletion, email <a href="mailto:aocrafted@gmail.com">aocrafted@gmail.com</a> with the date and content of your report.</p>
 
         <h3>Storage and deletion</h3>
         <p>Deleting the app removes its data from that device. You can remove synced data separately in your Apple Account’s iCloud storage settings. Decks and edits may also be included in device backups. See <a href="support.html#delete-data-en">how to delete your data</a> for details.</p>
