@@ -1,0 +1,652 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="自分の ChatGPT や Gemini に問題を作ってもらい、Dopagaki Study のデッキにするページ。 / Turn questions from your own ChatGPT or Gemini into a Dopagaki Study deck.">
+<!-- 貼った文字を外へ送れないようにする決まり。通信できる先は、分子の形の公開データだけ -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src https://pubchem.ncbi.nlm.nih.gov; base-uri 'none'; form-action 'none'">
+<title>自分の AI でデッキを作る | Dopagaki Study</title>
+<style>
+:root{color-scheme:light dark;--paper:#f4f9f8;--card:#fff;--soft:#eef7f5;--line:#dce8e7;--line2:#bbd2d1;--ink:#18343b;--ink2:#4e6b70;--accent:#087d7a;--on:#fff;--asoft:#d5eeec;--warn:#8a5a00;--wsoft:#fdf0d5;--ok:#1f7a55;--ng:#b0402f}
+@media(prefers-color-scheme:dark){:root{--paper:#0e1a1c;--card:#15262a;--soft:#1a2e31;--line:#23403f;--line2:#30524f;--ink:#e3f1ef;--ink2:#a9c4c2;--accent:#45bdb6;--on:#062120;--asoft:#143a39;--warn:#f1c877;--wsoft:#3a2f17;--ok:#6fd3a8;--ng:#f2a193}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.7 -apple-system,system-ui,"Hiragino Sans",sans-serif;-webkit-text-size-adjust:100%}
+main{width:min(100% - 2rem,40rem);margin:auto;padding:1.25rem 0 6rem}
+h1{font-size:1.6rem;line-height:1.35;margin:.4rem 0 .3rem}
+p{margin:.35rem 0}.sub{color:var(--ink2);font-size:.94rem}
+section{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:1.05rem 1.05rem 1.15rem;margin-top:1rem}
+section[hidden]{display:none}
+h2{font-size:1.12rem;margin:0 0 .6rem;display:flex;gap:.55rem;align-items:center;line-height:1.4}
+h2 b{flex:none;width:1.7rem;height:1.7rem;border-radius:50%;background:var(--accent);color:var(--on);display:grid;place-items:center;font-size:.92rem}
+.pick{display:grid;gap:.5rem}
+.pick label{display:flex;gap:.7rem;align-items:flex-start;border:1.5px solid var(--line2);border-radius:14px;padding:.7rem .85rem;cursor:pointer}
+.pick label:has(input:checked){border-color:var(--accent);background:var(--asoft)}
+.pick small{display:block;color:var(--ink2);line-height:1.5}
+input[type=radio],input[type=checkbox]{accent-color:var(--accent);width:1.15rem;height:1.15rem;margin:.28rem 0 0;flex:none}
+.field{display:block;margin-top:.85rem}.field[hidden]{display:none}.field>span{display:block;font-weight:650;font-size:.94rem;margin-bottom:.25rem}
+input[type=text],textarea,select{width:100%;font:inherit;color:inherit;background:var(--soft);border:1px solid var(--line2);border-radius:12px;padding:.6rem .75rem}
+textarea{min-height:7.5rem;resize:vertical;font-size:.94rem}
+.chips{display:flex;flex-wrap:wrap;gap:.45rem}
+.chips label{border:1.5px solid var(--line2);border-radius:99px;padding:.3rem .85rem;cursor:pointer;font-size:.94rem}
+.chips label:has(input:checked){border-color:var(--accent);background:var(--asoft)}
+.chips input{position:absolute;opacity:0;width:1px;height:1px}
+.chips label:has(input:focus-visible),button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button,.btn{font:inherit;font-weight:650;border-radius:14px;border:1.5px solid var(--accent);background:transparent;color:var(--accent);padding:.68rem 1rem;cursor:pointer;text-decoration:none;text-align:center;display:block;width:100%}
+.main{background:var(--accent);color:var(--on)}button:disabled{opacity:.45}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:.55rem;margin-top:.55rem}.gap{margin-top:.55rem}
+.note{background:var(--wsoft);color:var(--warn);border-radius:12px;padding:.6rem .8rem;margin-top:.7rem;font-size:.92rem;line-height:1.6}
+.how{margin:.8rem 0 0;padding-left:1.35rem;color:var(--ink2);font-size:.94rem}
+details{margin-top:.7rem;font-size:.92rem}summary{cursor:pointer;color:var(--accent)}pre{white-space:pre-wrap;word-break:break-word;background:var(--soft);border-radius:12px;padding:.75rem;font:.8rem/1.6 ui-monospace,Menlo,monospace;max-height:18rem;overflow:auto}
+.sum{display:flex;flex-wrap:wrap;gap:.4rem;margin:.2rem 0 .6rem}.sum span{background:var(--asoft);border-radius:99px;padding:.12rem .7rem;font-size:.9rem}
+.c{border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:12px;padding:.75rem .85rem;margin-top:.6rem;position:relative}
+.c.off{opacity:.45;border-left-color:var(--line2)}.c .q{font-weight:650;padding-right:4.6rem}.c .a{color:var(--ok);font-weight:650}
+.c .w,.c .e,.c .s{color:var(--ink2);font-size:.9rem;line-height:1.6}.c img{display:block;max-width:min(100%,19rem);border-radius:10px;margin:.5rem 0;border:1px solid var(--line)}
+.c .use{position:absolute;top:.6rem;right:.6rem;width:auto;padding:.12rem .7rem;font-size:.84rem;border-radius:99px}
+.c .mv{width:auto;display:inline-block;padding:.12rem .75rem;font-size:.84rem;border-radius:99px;margin:0 0 .4rem}.fix{border:1.5px dashed var(--accent);border-radius:12px;padding:.55rem .75rem;margin-top:.5rem;font-size:.92rem}.fix .row{margin-top:.4rem}.fix button{padding:.35rem .6rem;font-size:.9rem}
+.done{color:var(--ok);font-weight:650}footer{color:var(--ink2);font-size:.85rem;margin-top:1.4rem}
+.bar{width:min(100% - 2rem,40rem);margin:auto;display:flex;flex-wrap:wrap;gap:.3rem 1.1rem;padding:.8rem 0;border-bottom:1px solid var(--line);font-size:.94rem}.bar a{color:var(--accent);text-underline-offset:.2em}.bar a:first-child{margin-right:auto;font-weight:650}
+[hidden]{display:none!important}.row a{overflow-wrap:anywhere}input[type=file]{width:100%;font:inherit;font-size:.94rem;margin-top:.3rem}input::file-selector-button{font:inherit;font-weight:650;border:1.5px solid var(--accent);border-radius:12px;background:var(--accent);color:var(--on);padding:.5rem .9rem;margin-right:.7rem;cursor:pointer}
+</style>
+</head>
+<body>
+<header class="bar"><a id="home" href="index.html" data-t="home"></a><a id="support" href="support.html" data-t="support"></a><a id="other" href="#en"></a></header>
+<main>
+<h1 data-t="title"></h1>
+<p class="sub" data-t="lead"></p>
+
+<section id="s1">
+  <h2><b>1</b><span data-t="h1"></span></h2>
+  <div class="pick">
+    <label><input type="radio" name="src" value="mat" checked><span><span data-t="mat"></span><small data-t="matS"></small></span></label>
+    <label><input type="radio" name="src" value="sub"><span><span data-t="sub"></span><small data-t="subS"></small></span></label>
+    <label><input type="radio" name="src" value="talk"><span><span data-t="talk"></span><small data-t="talkS"></small></span></label>
+    <label><input type="radio" name="src" value="word"><span><span data-t="word"></span><small data-t="wordS"></small></span></label>
+    <label><input type="radio" name="src" value="nb"><span><span data-t="nb"></span><small data-t="nbS"></small></span></label>
+  </div>
+  <div class="ai">
+    <label class="field" id="f1"><span></span><input type="text" id="topic" autocomplete="off"></label>
+    <label class="field" id="f2"><span></span><input type="text" id="range" autocomplete="off"></label>
+    <div class="field"><span data-t="num"></span><div class="chips"><label><input type="radio" name="num" value="auto" checked><span data-t="auto"></span></label><label><input type="radio" name="num" value="10"><span data-n="10"></span></label><label><input type="radio" name="num" value="20"><span data-n="20"></span></label><label><input type="radio" name="num" value="30"><span data-n="30"></span></label></div><p class="sub" id="numhow"></p></div>
+    <div class="field" id="fkind"><span data-t="kind"></span><div class="chips"><label><input type="radio" name="kind" value="mix" checked><span data-t="mix"></span></label><label><input type="radio" name="kind" value="choice"><span data-t="choice"></span></label><label><input type="radio" name="kind" value="card"><span data-t="card"></span></label></div></div>
+    <div class="field"><span data-t="extra"></span><div class="chips"><label id="lsay"><input type="checkbox" id="xsay"><span data-t="xsay"></span></label><label id="lpic"><input type="checkbox" id="xpic"><span data-t="xpic"></span></label><label id="lmol"><input type="checkbox" id="xmol"><span data-t="xmol"></span></label><label id="lfig"><input type="checkbox" id="xfig"><span data-t="xfig"></span></label></div><p class="sub" data-t="photo"></p></div>
+  </div>
+  <label class="field nb"><span data-t="nbsay"></span><select id="nbsay"></select></label>
+</section>
+
+<section id="s2">
+  <h2><b>2</b><span id="h2"></span></h2>
+  <div class="ai"><button class="main" id="copy" data-t="copy"></button>
+  <div class="row"><a class="btn" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer" data-t="openGpt"></a><a class="btn" href="https://gemini.google.com/app" target="_blank" rel="noopener noreferrer" data-t="openGem"></a></div></div>
+  <a class="btn nb" href="https://notebooklm.google.com/" target="_blank" rel="noopener noreferrer" data-t="openNb"></a>
+  <ol class="how" id="how"></ol>
+  <details class="ai"><summary data-t="see"></summary><pre id="prompt"></pre></details>
+</section>
+
+<section id="s3">
+  <h2><b>3</b><span id="h3"></span></h2>
+  <div class="ai"><button class="main" id="paste" data-t="paste"></button>
+  <textarea id="reply" class="gap"></textarea></div>
+  <label class="field nb" style="margin-top:0"><span data-t="nbFile"></span><input type="file" id="nbfile" accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values,text/plain"></label>
+  <div id="msg" role="status"></div>
+</section>
+
+<section id="s4" hidden>
+  <h2><b>4</b><span data-t="h4"></span></h2>
+  <div class="sum" id="sum"></div>
+  <p class="sub" data-t="check"></p>
+  <div id="notes"></div>
+  <div id="picbox" hidden><button id="piccopy" class="gap" data-t="picCopy"></button><p class="sub" data-t="picHow"></p><input type="file" id="picfile" accept="image/*"></div>
+  <div id="again"><button id="cont" class="gap"></button>
+  <button id="recheck" class="gap" data-t="recheck"></button>
+  <p class="sub" data-t="both"></p></div>
+  <div id="cards"></div>
+</section>
+
+<section id="s5" hidden>
+  <h2><b>5</b><span data-t="h5"></span></h2>
+  <label class="field" style="margin-top:0"><span data-t="name"></span><input type="text" id="name"></label>
+  <button class="main gap" id="make"></button>
+  <div id="out"></div>
+</section>
+<footer><p data-t="foot"></p><p id="foot3d" data-t="foot3d"></p><p data-t="brand"></p></footer>
+</main>
+<script id="core">
+"use strict";
+/* 画面の言葉。日本語と英語は、必ず同じ見出しをそろえる。 */
+const T = {
+ja: {
+  title: "自分の AI でデッキを作る", lead: "いつもの ChatGPT や Gemini に頼み、返事をここに貼るだけです。無料のままで使えます。", other: "English", support: "サポート", home: "Dopagaki Study",
+  h1: "何から作りますか", h2: "AI に頼む", h2nb: "カードを取り出す", h3: "返事を貼る", h3nb: "ファイルを選ぶ", h4: "カードを確かめる", h5: "アプリに入れる",
+  mat: "手元の教材・ノート・プリント", matS: "写真か PDF を AI に渡します。いちばん正確です。", sub: "科目や試験の名前だけ", subS: "教材が無いとき。AI の知っていることから作ります。", talk: "いま AI と話していた内容", talkS: "その会話の続きに、依頼文を貼ります。", word: "外国語の単語", wordS: "読み上げが付きます。", nb: "Gemini Notebook の暗記カード", nbS: "ダウンロードしたファイルから作ります。パソコン向けです。",
+  num: "作るカードの数（1枚に1問）", auto: "おまかせ", n: n => `${n}枚`, kind: "答え方", mix: "まぜる", choice: "4択", card: "一問一答",
+  extra: "付ける物", xsay: "読み上げ", xpic: "覚えるためのイラスト", xmol: "回せる分子の3D", xfig: "AI が描く図（まちがい多め）", photo: "教材の図をそのまま使いたいときは、アプリに入れたあと、カードの編集で写真を足せます。",
+  nbsay: "問題の側を読み上げる", none: "読み上げない", langs: { "en-US": "英語", "zh-CN": "中国語", "ko-KR": "韓国語", "fr-FR": "フランス語", "de-DE": "ドイツ語", "es-ES": "スペイン語", "it-IT": "イタリア語", "ja-JP": "日本語" },
+  label: { mat: ["教材のどこから出すか（空なら全部）", "例: 3章だけ / 太字の言葉だけ"], sub: ["科目・試験", "例: 高校生物 / 英検2級 / 宅建", "範囲", "例: 細胞膜と物質の輸送"], talk: ["会話のどこから出すか（空なら全部）", "例: 計算のところだけ"], word: ["言葉とレベル", "例: 英検2級 / イタリア語 A1", "範囲か、覚えたい単語", "例: 環境問題 / apple, orange, grape"] },
+  many: { mat: "おまかせ: 教材の大事な点を、1つずつ問題にします。多いときは30枚ごとに分かれて届きます。足りない分は、あとから足せます。", talk: "おまかせ: 会話に出てきた大事な点を、1つずつ問題にします。足りない分は、あとから足せます。", sub: "おまかせ: まず覚えたい大事な点を選びます。多くても20枚です。", word: "おまかせ: 単語を書けば、その全部。書かなければ20語です。" }, atMost: n => `多くて${n}枚です。内容が少なければ、少ないまま終わります。`,
+  how: { mat: "AI に貼り付け、教材の写真か PDF を付けて送ります。無料の ChatGPT に付けられるファイルは1日3つまでです。ページが多いときは、iPhone の「ファイル」の「…」→「書類をスキャン」で、1つの PDF にまとめます。", sub: "AI に貼り付けて送ります。", talk: "話していた会話の続きに貼り付けて送ります。", word: "AI に貼り付けて送ります。" }, how2: "返事の右上か下にある「コピー」を押します。", how3: "このページに戻って、「3」のボタンを押します。",
+  nbHow: ["パソコンで Gemini Notebook（前の名前は NotebookLM）を開き、教材を入れます。", "「Studio」の「フラッシュカード」を押します。", "できたカードをダウンロードし、下の「3」で選びます。"], openNb: "Gemini Notebook を開く",
+  copy: "依頼文をコピー", openGpt: "ChatGPT を開く", openGem: "Gemini を開く", see: "依頼文を見る", copied: "コピーしました。AI に貼ってください", copiedSame: "コピーしました。同じ会話に貼ってください",
+  paste: "コピーした返事を貼る", pasteHere: "ここに直接貼ることもできます", reply: "AI の返事", nbFile: "ダウンロードしたファイル（CSV）", empty: "コピーした文字がありません。AI の返事の「コピー」を押してから、もう一度どうぞ。", longPress: "下の欄を長押しして、「ペースト」を選んでください。",
+  noCards: "カードが見つかりませんでした。返事を丸ごとコピーしたか、確かめてください。", noCsv: "問題と答えの2列が見つかりませんでした。Gemini Notebook からダウンロードしたファイルか、確かめてください。", noMore: "AI は「もう残りは無い」と答えました。", reviewed: n => `見直しで、${n}枚に直す所が見つかりました。「4」のカードを見てください。`,
+  check: "まちがいを見つけたら「外す」を押します。", more: "続きを頼む（文をコピー）", missed: "もれを足してもらう（文をコピー）", recheck: "まちがいを見直してもらう（文をコピー）", both: "どちらも、同じ会話に貼って送ります。返事を「3」に貼ると、続きは後ろに足され、直す所はカードに出ます。",
+  picCopy: "イラストの依頼文をコピー", picHow: "AI に貼ると、全部の絵が1枚の画像で届きます。保存して、下で選ぶと、1つずつに切り分けます。", picFile: "イラストの画像", picBad: (n, w, h) => `絵の数が合いませんでした（${n}枚ほしいところ、横${w}・縦${h}に見えました）。AI に「白いすきまをはっきり付けて、もう一度」と頼んでください。`,
+  sumFig: n => `図 ${n}`, sumSay: n => `読み上げ ${n}`, sumPic: n => `イラスト ${n}`, sumMol: n => `3D ${n}`,
+  a: "答え: ", w: "ちがう: ", src: "元: ", off: "外す", back: "戻す", figOff: "図を外す", toBack: "答えの側へ", toFront: "問題の側へ", figAlt: "図", figBackAlt: "答えの図", picAlt: "絵", molAlt: n => `${n} の分子の形`,
+  fixDel: "消すほうがよさそうです。", fixEdit: "直すほうがよさそうです。", newQ: "問題 → ", newA: "答え → ", fix: "直す", keep: "そのまま",
+  figWarn: "AI が描いた図は、まちがいが多めです。1つずつ見て、違っていたら「図を外す」を押してください。",
+  skip: n => `${n}枚目あたりに、問題か答えが無いので、飛ばしました。`, left: x => (x ? `まだ問題にしていない所があります（${x}）。` : "まだ続きがあります。") + "「続きを頼む」を押して、同じ会話に貼って送ります。その返事を「3」に貼ると、うしろに足します。ここまでの分だけで作ることもできます。", cut: "返事が途中で切れているようです。「続きを頼む」を押して、同じ会話に貼って送ります。その返事を「3」に貼ると、うしろに足します。",
+  inQ: "答えが、問題の文に入っています。", needs: "教材を見ないと答えられない問題のようです。", like: n => `${n}番と似ています。`, noMol: n => `3D「${n}」は、公開データに見つかりませんでした。`, figBad: n => `${n}枚目の図は、読めなかったので外しました。`,
+  name: "デッキの名前", noName: "名前のないデッキ", make: "デッキを作る", making: "作っています…", again: "作り直す", done: (n, kb) => `${n}枚のデッキができました（${kb}KB）。`, v11: "3D を使うデッキは、アプリの 1.1 から開けます。", save: "ファイルを保存",
+  phone: ["上のボタンを押して、「ダウンロード」を選びます。", "アドレスの左にある印を押し、「ダウンロード」を開きます。", "ファイルを押すと、Dopagaki Study が開きます。「取り込む」を押します。"], pc: ["上のボタンで、ファイルを保存します。", "AirDrop かメールで、iPhone に送ります。", "iPhone でファイルを押すと、Dopagaki Study が開きます。「取り込む」を押します。"],
+  foot: "貼った文字や選んだファイルは、どこにも送りません。変換は、このブラウザの中だけで行います。教科書やプリントから作ったデッキは、自分で使うだけにしてください。人の名前や病気など、知られて困ることは AI に渡さないでください。", foot3d: "3D を選んだときだけ、分子の名前を使って公開データ（PubChem）から形を取ります。", brand: "ChatGPT は OpenAI、Gemini は Google のサービスです。Dopagaki Study は、どちらとも提携していません。",
+  subject: "自分で作った", tag: "AIで作成", own: "自分の教材",
+},
+en: {
+  title: "Make a deck with your own AI", lead: "Ask the ChatGPT or Gemini you already use, then paste the reply here. It works on their free plans.", other: "日本語", support: "Support", home: "Dopagaki Study",
+  h1: "What are you starting from?", h2: "Ask your AI", h2nb: "Get your cards", h3: "Paste the reply", h3nb: "Choose the file", h4: "Check the cards", h5: "Add it to the app",
+  mat: "My notes, handouts, or textbook", matS: "Give the AI photos or a PDF. This is the most accurate way.", sub: "Just a subject or exam", subS: "No material needed. The AI writes from what it knows.", talk: "A chat I was just having with an AI", talkS: "Paste the request at the end of that chat.", word: "Foreign-language words", wordS: "Cards are read aloud.", nb: "Gemini Notebook flashcards", nbS: "Start from the file you download. Best on a computer.",
+  num: "Number of cards (one question each)", auto: "Automatic", n: n => `${n}`, kind: "Answer style", mix: "Mixed", choice: "Multiple choice", card: "Question and answer",
+  extra: "Add to the cards", xsay: "Read aloud", xpic: "Memory pictures", xmol: "3D molecules you can turn", xfig: "Diagrams drawn by the AI (often wrong)", photo: "To use a diagram from your own material, add the deck to the app first, then add a photo when you edit the card.",
+  nbsay: "Read the question side aloud", none: "Off", langs: { "en-US": "English", "zh-CN": "Chinese", "ko-KR": "Korean", "fr-FR": "French", "de-DE": "German", "es-ES": "Spanish", "it-IT": "Italian", "ja-JP": "Japanese" },
+  label: { mat: ["Which part of the material? (blank = all of it)", "e.g. chapter 3 only / bold terms only"], sub: ["Subject or exam", "e.g. AP Biology / SAT Math", "Topic", "e.g. cell membranes and transport"], talk: ["Which part of the chat? (blank = all of it)", "e.g. only the calculations"], word: ["Language and level", "e.g. Spanish A1 / AP French", "Topic, or the words to learn", "e.g. food / manzana, naranja, uva"] },
+  many: { mat: "Automatic: one card for each key point. Long material arrives 30 cards at a time, and you can add anything that was missed.", talk: "Automatic: one card for each key point in the chat. You can add anything that was missed.", sub: "Automatic: the points worth learning first, up to 20 cards.", word: "Automatic: every word you list, or 20 words if you only give a topic." }, atMost: n => `Up to ${n} cards. If there isn't enough material, you get fewer.`,
+  how: { mat: "Paste it into your AI, attach photos or a PDF of your material, and send. Free ChatGPT takes up to 3 files a day. For many pages, open Files on your iPhone, tap … and choose Scan Documents to make one PDF.", sub: "Paste it into your AI and send.", talk: "Paste it at the end of the chat you were having, and send.", word: "Paste it into your AI and send." }, how2: "Tap Copy at the top right or bottom of the reply.", how3: "Come back here and tap the button in step 3.",
+  nbHow: ["On a computer, open Gemini Notebook (formerly NotebookLM) and add your material.", "In Studio, choose Flashcards.", "Download the finished cards, then choose the file in step 3."], openNb: "Open Gemini Notebook",
+  copy: "Copy the request", openGpt: "Open ChatGPT", openGem: "Open Gemini", see: "See the request", copied: "Copied. Paste it into your AI", copiedSame: "Copied. Paste it into the same chat",
+  paste: "Paste the copied reply", pasteHere: "You can also paste here", reply: "The AI's reply", nbFile: "The file you downloaded (CSV)", empty: "Nothing has been copied. Tap Copy on the AI's reply and try again.", longPress: "Touch and hold the box below, then choose Paste.",
+  noCards: "No cards found. Check that you copied the whole reply.", noCsv: "This file doesn't have a question column and an answer column. Check that it came from Gemini Notebook.", noMore: "The AI says nothing is left to add.", reviewed: n => `The review suggests changes to ${n} card${n === 1 ? "" : "s"}. See step 4.`,
+  check: "If a card is wrong, tap Remove.", more: "Ask for the rest (copy)", missed: "Ask for anything missed (copy)", recheck: "Ask for a mistake check (copy)", both: "Send either one in the same chat, then paste the reply in step 3. New cards go at the end, and corrections appear on the cards.",
+  picCopy: "Copy the picture request", picHow: "Your AI sends all the pictures as one image. Save it and choose it below, and it is cut into separate pictures.", picFile: "Image with the pictures", picBad: (n, w, h) => `The pictures didn't line up: ${n} needed, but the image looks like ${w} across and ${h} down. Ask your AI to try again with clear white gaps.`,
+  sumFig: n => `${n} diagram${n === 1 ? "" : "s"}`, sumSay: n => `${n} read aloud`, sumPic: n => `${n} picture${n === 1 ? "" : "s"}`, sumMol: n => `${n} in 3D`,
+  a: "Answer: ", w: "Wrong: ", src: "Source: ", off: "Remove", back: "Put back", figOff: "Remove diagram", toBack: "Move to answer side", toFront: "Move to question side", figAlt: "Diagram", figBackAlt: "Diagram for the answer", picAlt: "Picture", molAlt: n => `Shape of ${n}`,
+  fixDel: "This card may be better removed.", fixEdit: "This card may need a change.", newQ: "Question → ", newA: "Answer → ", fix: "Change it", keep: "Keep as is",
+  figWarn: "Diagrams drawn by an AI are often wrong. Look at each one, and tap Remove diagram if it isn't right.",
+  skip: n => `Skipped a card near number ${n}: its question or answer is missing.`, left: x => (x ? `Some of the material isn't covered yet (${x}). ` : "There is more to come. ") + "Tap Ask for the rest and send it in the same chat, then paste the reply in step 3 to add it at the end. You can also make the deck with just these cards.", cut: "The reply seems to be cut off. Tap Ask for the rest and send it in the same chat, then paste the reply in step 3 to add it at the end.",
+  inQ: "The question gives away the answer.", needs: "This question seems to need the original material.", like: n => `Similar to card ${n}.`, noMol: n => `No public 3D data found for "${n}".`, figBad: n => `The diagram on card ${n} couldn't be read, so it was left out.`,
+  name: "Deck name", noName: "Untitled deck", make: "Make the deck", making: "Making the deck…", again: "Make it again", done: (n, kb) => `Your deck is ready: ${n} card${n === 1 ? "" : "s"}, ${kb} KB.`, v11: "Decks with 3D open in app version 1.1 or later.", save: "Save the file",
+  phone: ["Tap the button above and choose Download.", "Tap the icon to the left of the address, then open Downloads.", "Tap the file to open Dopagaki Study, then tap Import."], pc: ["Save the file with the button above.", "Send it to your iPhone with AirDrop or email.", "Tap the file on your iPhone to open Dopagaki Study, then tap Import."],
+  foot: "The text you paste and the files you choose are never sent anywhere. Everything is converted inside this browser. Keep decks made from textbooks or handouts for your own use. Don't give an AI anything private, such as people's names or health details.", foot3d: "Only when you choose 3D, molecule names are looked up in public data (PubChem).", brand: "ChatGPT is a service of OpenAI, and Gemini is a service of Google. Dopagaki Study is not affiliated with either.",
+  subject: "My own", tag: "Made with AI", own: "My own material",
+} };
+let lang = "ja";
+const t = (k, ...a) => { const v = T[lang][k]; return typeof v === "function" ? v(...a) : v; };
+
+/* 返事（文字）→ カード → .dopa。通信するのは、3D の分子の形を公開データから取るときだけ。 */
+const KEYS = "デッキ|章|問題|答え|ちがう|ヒント|解説|読み上げ|裏の図|図|立体|元|絵|残り|おわり|つづく";
+const LINE = new RegExp("^\\s*(?:[-*・]\\s*)?(?:\\*\\*)?(" + KEYS + ")(?:\\*\\*)?\\s*[::](?:\\*\\*)?\\s*(.*)$");
+
+/* 英語の返事は、行の見出しを日本語の見出しに直してから、同じ読み取りに通す */
+const EN = { Deck: "デッキ", Chapter: "章", Question: "問題", Q: "問題", Answer: "答え", A: "答え", Wrong: "ちがう", Hint: "ヒント", Why: "解説", "Read aloud": "読み上げ", "Back figure": "裏の図", Figure: "図", Model: "立体", Source: "元", Picture: "絵", Remaining: "残り", End: "おわり", Fix: "直す", Remove: "消す", Reason: "理由", "New question": "新しい問題", "New answer": "新しい答え" };
+function toJa(text) {
+  if (/^\s*(?:\*\*)?(問題|直す|消す|残り)(?:\*\*)?\s*[::]/m.test(text)) return text;
+  const long = /^\s*(?:[-*]\s*)?(?:\*\*)?Question(?:\*\*)?\s*:/m.test(text), keys = Object.keys(EN).filter(k => !(long && k.length === 1));   // 「A:」で始まる本文を、答えと取り違えない
+  const re = new RegExp("^(\\s*(?:[-*]\\s*)?(?:\\*\\*)?)(" + keys.join("|") + ")(?=(?:\\*\\*)?\\s*:)");
+  return text.replace(/\r/g, "").split("\n").map(l => /^\s*to be continued[.…]*\s*$/i.test(l) ? "つづく" : l.replace(re, (_, p, k) => p + EN[k]).replace(/^(\s*残り\s*:\s*)(none|nothing)\b.*$/i, "$1なし")).join("\n");
+}
+
+function parseReply(text) {                       // 読めた分だけ返す。形が崩れても止めない
+  let deck = "", unit = "", cards = [], notes = [], cur = null, last = null, told = null, more = false, left = "";
+  const close = () => {
+    if (!cur) return;
+    if (["問題", "答え"].some(k => !(cur[k] || [""])[0].trim())) notes.push(["skip", cards.length + 1]);
+    else cards.push(cur);
+    cur = null;
+  };
+  for (const raw of text.replace(/\r/g, "").replace(/([^\s:：])[ \t]*(<svg[\s>])/g, "$1\n$2").split("\n")) {
+    let line = raw.trimEnd();
+    if (/^\s*```/.test(line)) continue;
+    if (/^\s*<svg[\s>]/.test(line) && cur && last && !/図$/.test(last)) line = (cur["答え"] ? "裏の図: " : "図: ") + line.trim();   // 「図:」を書き忘れた図
+    if (/^\s*-{3,}\s*$/.test(line)) { close(); last = null; continue; }
+    if (/^\s*つづく[。.]?\s*$/.test(line)) { close(); more = true; last = null; continue; }
+    const m = LINE.exec(line);
+    if (!m) { if (cur && last && line.trim()) cur[last][cur[last].length - 1] += "\n" + line.trim(); continue; }
+    const key = m[1], value = m[2].trim();
+    if (key === "デッキ") { deck = deck || value; last = null; continue; }
+    if (key === "章") { close(); unit = value; last = null; continue; }
+    if (key === "残り") { close(); left = /^(なし|無し|ない)/.test(value) ? "" : value; more = more || !!left; last = null; continue; }
+    if (key === "おわり") { close(); told = parseInt((value.match(/\d+/) || ["0"])[0], 10); last = null; continue; }
+    if (key === "つづく") { close(); more = true; last = null; continue; }
+    if (key === "問題" && cur && cur["問題"]) close();          // --- を書き忘れても、次の「問題」で切る
+    if (!cur) cur = { unit };
+    (cur[key] = cur[key] || []).push(value); last = key;
+  }
+  close();
+  if (more) notes.push(["left", left]);
+  else if (told === null && cards.length) notes.push(["cut"]);
+  return { deck, cards, notes, more: more || told === null };
+}
+
+function parseReview(text) {                      // 見直しの返事（直す・消す）
+  const out = []; let cur = null;
+  for (const line of text.replace(/\r/g, "").split("\n")) {
+    let m = /^\s*(直す|消す)\s*[::]\s*(\d+)/.exec(line);
+    if (m) { cur = { kind: m[1], n: +m[2] }; out.push(cur); continue; }
+    m = /^\s*(理由|新しい問題|新しい答え)\s*[::]\s*(.+)$/.exec(line);
+    if (m && cur) cur[m[1]] = m[2].trim();
+  }
+  return out;
+}
+
+const plain = s => (s || "").replace(/[\s、。，．・「」『』（）()\[\]：:;；,.?？!！$\\{}_^-]/g, "");
+const latin = s => !/[^\u0000-\u024f\u2000-\u22ff]/.test(s || ""), words = s => (s || "").toLowerCase().replace(/\\[a-z]+/g, " ").match(/[a-z0-9\u00c0-\u024f]+/g) || [];
+const COMMON = new Set("a an the of in on to for and or is are was were be been do does did what which who whom whose when where why how this that these those it its by with from as at into than then not no can could will would has have had there their they one most called name term word following best describes".split(" "));
+function likeness(a, b) {                         // 重なり（0〜1）。日本語は2文字ずつ、英語は単語で比べる
+  const en = latin(a) && latin(b), g = s => { if (en) return new Set(words(s).filter(w => !COMMON.has(w))); s = plain(s); const o = new Set(); for (let i = 0; i < s.length - 1; i++) o.add(s.slice(i, i + 2)); return o; };
+  const x = g(a), y = g(b); if (!x.size || !y.size) return 0;
+  let n = 0; x.forEach(v => { if (y.has(v)) n++; }); return 2 * n / (x.size + y.size);
+}
+const leaks = (q, a) => latin(q) && latin(a) ? words(a).join("").length > 1 && ` ${words(q).join(" ")} `.includes(` ${words(a).join(" ")} `) && !/\bor\b|_{2,}/i.test(q) : plain(a).length >= 2 && plain(q).includes(plain(a)) && !/どちら|どっち/.test(q);
+const NEEDS = /図\s*[0-90-9①-⑳]|表\s*[0-90-9①-⑳]|(上|下|次|この|教材|資料|プリント)の?(図(?!書)|表(?![現面情示記])|文章|グラフ|写真)/;
+const NEEDS_EN = /\b(figure|fig\.|diagram|table|slide|page)\s*\d|\b(according to|in|from|on) (the|this) (text|passage|material|handout|notes?|slides?|worksheet|figure|diagram)\b|\b(figure|diagram|graph|passage|table|text) (above|below|shown)\b/i;
+function inspect(cards) {                         // 重複・答えが問題に出ている、を機械で見つける
+  cards.forEach((c, i) => {
+    c.flags = []; const q = c["問題"][0], a = c["答え"][0];
+    if (leaks(q, a)) c.flags.push(["inQ"]);
+    if ((NEEDS.test(q) || NEEDS_EN.test(q)) && !c["図"]) c.flags.push(["needs"]);
+    let best = 0, at = -1;                        // 答えが同じで問題も近い物のうち、いちばん近い1枚（答えが違うのは、問題が同じときだけ）
+    for (let j = 0; j < i; j++) {
+      const s = likeness(q, cards[j]["問題"][0]), same = plain(a).toLowerCase() === plain(cards[j]["答え"][0]).toLowerCase();
+      if ((same ? s >= (latin(q) ? .5 : .3) : plain(q) === plain(cards[j]["問題"][0])) && (s > best || at < 0)) { best = s; at = j; }
+    }
+    if (at >= 0) c.flags.push(["like", at + 1]);
+    if (c.mol === false) c.flags.push(["noMol", c["立体"][0]]);
+  });
+}
+
+/* ---- Gemini Notebook の暗記カード（CSV・問題と答えの2列） ---- */
+function parseCsv(text) {
+  text = text.replace(/^\ufeff/, "").replace(/\r\n?/g, "\n"); const first = text.split("\n", 1)[0], sep = first.replace(/"[^"]*"/g, "").includes("\t") ? "\t" : ",";
+  const rows = [[""]]; let open = false;
+  for (let i = 0; i < text.length; i++) { const ch = text[i], row = rows[rows.length - 1], k = row.length - 1;
+    if (open) { if (ch !== '"') row[k] += ch; else if (text[i + 1] === '"') { row[k] += '"'; i++; } else open = false; }
+    else if (ch === '"' && !row[k].trim()) { row[k] = ""; open = true; } else if (ch === sep) row.push(""); else if (ch === "\n") rows.push([""]); else row[k] += ch; }
+  const out = rows.map(r => r.map(x => x.trim())).filter(r => r.length > 1 && r[0] && r[1]);
+  if (out.length && /^(front|question|term|prompt|表|表面|問題|質問|用語|フロント)$/i.test(out[0][0]) && /^(back|answer|definition|response|裏|裏面|答え|回答|解答|定義|バック)$/i.test(out[0][1])) out.shift();   // 見出しの行
+  return out.map(r => ({ unit: "", "問題": [r[0]], "答え": [r[1]] }));
+}
+
+const BAD = new Set(["script", "image", "foreignobject", "a", "animate", "animatetransform", "animatemotion", "set", "iframe", "video", "audio", "use"]);
+function safeSvg(s) {                             // 外の物を読む・動く要素を落とす。壊れていれば null
+  const i = s.indexOf("<svg"), j = s.lastIndexOf("</svg>"); if (i < 0 || j < 0) return null; s = s.slice(i, j + 6);
+  if (!/xmlns=/.test(s.split(">", 1)[0])) s = s.replace("<svg", '<svg xmlns="http://www.w3.org/2000/svg"');
+  const doc = new DOMParser().parseFromString(s, "image/svg+xml"); if (doc.querySelector("parsererror")) return null;
+  const walk = n => { for (const c of [...n.children]) { if (BAD.has(c.localName.toLowerCase())) c.remove(); else walk(c); }
+    for (const at of [...n.attributes]) if (/^on/i.test(at.name) || (/href$/i.test(at.name) && !at.value.startsWith("#")) || /url\(\s*['"]?(?!#)/.test(at.value)) n.removeAttribute(at.name); };
+  walk(doc.documentElement); const r = doc.documentElement; r.setAttribute("width", "400"); r.setAttribute("height", "300");
+  return new XMLSerializer().serializeToString(doc);
+}
+const svgUrl = s => "data:image/svg+xml;charset=utf-8," + encodeURIComponent(s);
+const loadImage = src => new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => no(new Error("image")); im.src = src; });
+async function draw(src, w, h, type = "image/png", q) {
+  const im = await loadImage(src), c = document.createElement("canvas"); c.width = w; c.height = h;
+  const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, w, h); g.drawImage(im, 0, 0, w, h);
+  return new Uint8Array(await (await new Promise(ok => c.toBlob(ok, type, q))).arrayBuffer());
+}
+
+/* ---- 回せる3D（分子）。PubChem の公開座標を使い、AI には座標を書かせない ---- */
+const CPK = { C: ["#8a93a8", .42], H: ["#eef1f8", .28], O: ["#ff6b5e", .42], N: ["#5b8cff", .42], S: ["#ffd23f", .5], P: ["#ffb545", .5], Cl: ["#5fd35f", .5], F: ["#9be564", .38], Br: ["#b5523b", .52] };
+async function molecule(name) {
+  const r = await fetch(`https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/name/${encodeURIComponent(name.trim().toLowerCase().replace(/[_\s]+/g, " "))}/SDF?record_type=3d`);
+  if (!r.ok) return null;
+  const L = (await r.text()).split("\n"), na = +L[3].slice(0, 3), nb = +L[3].slice(3, 6);
+  const A = L.slice(4, 4 + na).map(l => [l.slice(31, 34).trim(), [+l.slice(0, 10), +l.slice(10, 20), +l.slice(20, 30)]]);
+  const B = L.slice(4 + na, 4 + na + nb).map(l => [+l.slice(0, 3) - 1, +l.slice(3, 6) - 1, +l.slice(6, 9)]);
+  const mid = [0, 1, 2].map(k => A.reduce((s, a) => s + a[1][k], 0) / na), ay = -24 * Math.PI / 180, ax = 16 * Math.PI / 180;
+  const P = A.map(a => { let [x, y, z] = a[1].map((v, k) => v - mid[k]);
+    [x, z] = [x * Math.cos(ay) + z * Math.sin(ay), -x * Math.sin(ay) + z * Math.cos(ay)]; [y, z] = [y * Math.cos(ax) - z * Math.sin(ax), y * Math.sin(ax) + z * Math.cos(ax)]; return [x, y, z]; });
+  const r3 = v => v.map(x => Math.round(x * 1000) / 1000), by = {}, look = e => CPK[e] || ["#c792ea", .45];
+  A.forEach(([e], i) => (by[e] = by[e] || []).push(...r3(P[i])));
+  const pts = [], seg = [];
+  for (const [i, j, o] of B) { const a = P[i], b = P[j], dx = b[0] - a[0], dy = b[1] - a[1], n = Math.hypot(dx, dy) || 1;
+    for (const s of ({ 2: [-.13, .13], 3: [-.2, 0, .2] })[o] || [0]) { const q = [a, b].map(v => [v[0] - dy / n * s, v[1] + dx / n * s, v[2]]); pts.push(...r3(q[0]), ...r3(q[1])); seg.push(q); } }
+  const zoom = Math.max(...P.map(v => Math.hypot(...v))) + .7, k = 140 / zoom, X = v => [200 + v[0] * k, 150 - v[1] * k], items = [];
+  for (const [a, b] of seg) { const [x1, y1] = X(a), [x2, y2] = X(b); items.push([(a[2] + b[2]) / 2 - .3, `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#aeb7cc" stroke-width="${.2 * k}" stroke-linecap="round"/>`]); }
+  A.forEach(([e], i) => { const [x, y] = X(P[i]); items.push([P[i][2], `<circle cx="${x}" cy="${y}" r="${look(e)[1] * k}" fill="url(#g${e})"/>`]); });
+  const defs = Object.keys(by).map(e => `<radialGradient id="g${e}" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="${look(e)[0]}"/><stop offset="1" stop-color="${look(e)[0]}" stop-opacity=".75"/></radialGradient>`).join("");
+  return { model: { v: 1, balls: Object.entries(by).map(([e, p]) => ({ c: look(e)[0], r: look(e)[1], p })), sticks: [{ c: "#aeb7cc", r: .11, p: pts }], zoom: Math.round(zoom * 100) / 100 },
+    svg: `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300"><defs>${defs}</defs><rect width="400" height="300" fill="#0f1730"/>${items.sort((a, b) => a[0] - b[0]).map(t => t[1]).join("")}</svg>` };
+}
+
+/* ---- 絵のシート（1枚に最大9つ）を、白いすきまで切り分ける ---- */
+async function cutSheet(file, count) {
+  const url = URL.createObjectURL(file), im = await loadImage(url), W = Math.min(im.naturalWidth, 1536), H = Math.round(im.naturalHeight * W / im.naturalWidth);
+  const c = document.createElement("canvas"); c.width = W; c.height = H; const g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(im, 0, 0, W, H); URL.revokeObjectURL(url);
+  const d = g.getImageData(0, 0, W, H).data, white = (x, y) => { const p = (y * W + x) * 4; return d[p] * .3 + d[p + 1] * .59 + d[p + 2] * .11 > 238; };
+  const runs = (n, m, at) => { const out = []; let s = -1;
+    for (let i = 0; i <= n; i++) { let w = 0; if (i < n) for (let j = 0; j < m; j++) if (at(i, j)) w++; const blank = i === n || w * 100 > m * 96;
+      if (!blank && s < 0) s = i; if (blank && s >= 0) { if (i - s > n / 12) out.push([s, i]); s = -1; } } return out; };
+  const cols = runs(W, H, (x, y) => white(x, y)), rows = runs(H, W, (y, x) => white(x, y)), out = [];
+  if (cols.length * rows.length < count) return { cols: cols.length, rows: rows.length, pics: [] };
+  for (const [y0, y1] of rows) for (const [x0, x1] of cols) { if (out.length >= count) break;
+    const o = document.createElement("canvas"); o.width = 480; o.height = Math.round(480 * (y1 - y0 - 4) / (x1 - x0 - 4)); const h = o.getContext("2d"); h.drawImage(c, x0 + 2, y0 + 2, x1 - x0 - 4, y1 - y0 - 4, 0, 0, o.width, o.height);
+    out.push(new Uint8Array(await (await new Promise(ok => o.toBlob(ok, "image/jpeg", .82))).arrayBuffer())); }
+  return { cols: cols.length, rows: rows.length, pics: out };
+}
+
+/* ---- 無圧縮の zip ---- */
+const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+const crc32 = b => { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+function zipStore(files) {
+  const enc = new TextEncoder(), parts = [], dir = []; let at = 0;
+  const head = (sig, name, data, crc, offset) => { const central = offset !== undefined, b = new Uint8Array((central ? 46 : 30) + name.length), v = new DataView(b.buffer); let p = 0;
+    const u2 = x => { v.setUint16(p, x, true); p += 2; }, u4 = x => { v.setUint32(p, x, true); p += 4; };
+    u4(sig); if (central) u2(20); u2(20); u2(0x800); u2(0); u2(0); u2(0x5D98); u4(crc); u4(data.length); u4(data.length); u2(name.length); u2(0); if (central) { u2(0); u2(0); u2(0); u4(0); u4(offset); } b.set(name, p); return b; };
+  for (const [n, d] of files) { const data = typeof d === "string" ? enc.encode(d) : d, name = enc.encode(n), crc = crc32(data), h = head(0x04034b50, name, data, crc); dir.push(head(0x02014b50, name, data, crc, at)); parts.push(h, data); at += h.length + data.length; }
+  const size = dir.reduce((s, b) => s + b.length, 0), end = new Uint8Array(22), v = new DataView(end.buffer); v.setUint32(0, 0x06054b50, true); v.setUint16(8, files.length, true); v.setUint16(10, files.length, true); v.setUint32(12, size, true); v.setUint32(16, at, true);
+  return new Blob([...parts, ...dir, end], { type: "application/octet-stream" });
+}
+
+/* ---- カード → .dopa ---- */
+const hex = n => [...crypto.getRandomValues(new Uint8Array(n))].map(b => b.toString(16).padStart(2, "0")).join("");
+async function buildDopa(name, cards, source) {     // lang は ja か en だけ（ほかを書くと、付属のデッキが見えなくなる端末がある）
+  const did = "imp-ai-" + hex(4), media = new Map(), questions = [], notes = []; let has3d = false;
+  const text = s => ({ type: "text", text: s }), canvas = (ref, alt) => ({ type: "canvas", canvas: { images: [{ name: ref, masks: [], alt }] } }), ref = n => `imp:${did}:${n}`;
+  const picture = async (tag, svg) => { const s = safeSvg(svg); if (!s) return null; try { media.set(tag + ".png", await draw(svgUrl(s), 1200, 900)); return ref(tag + ".png"); } catch { return null; } };
+  let i = 0;
+  for (const c of cards) {
+    i++; const tag = "q" + String(i).padStart(3, "0"), get = k => (c[k] || [""])[0].trim(), ans = get("答え"), front = [text(get("問題"))], back = [];
+    if (get("図")) { const r = await picture(tag + "f", get("図")); r ? front.push(canvas(r, t("figAlt"))) : notes.push(["figBad", i]); }
+    if (get("裏の図")) { const r = await picture(tag + "b", get("裏の図")); r ? back.push(canvas(r, t("figBackAlt"))) : notes.push(["figBad", i]); }
+    if (get("立体") && c.mol) { has3d = true; media.set(tag + ".json", new TextEncoder().encode(JSON.stringify(c.mol.model))); media.set(tag + "p.png", await draw(svgUrl(c.mol.svg), 1200, 900));
+      back.push({ type: "model3d", model3d: ref(tag + ".json"), poster: ref(tag + "p.png"), alt: t("molAlt", get("立体")) }); }
+    if (c.pic) { media.set(tag + ".jpg", c.pic); back.push(canvas(ref(tag + ".jpg"), get("絵") || t("picAlt"))); }
+    const say = /(表|裏|front|back)?\s*([a-z]{2}-[A-Z]{2})/.exec(get("読み上げ")); if (say) (/裏|back/.test(say[1]) ? back : front).push({ type: "audio", audio: "tts:" + say[2] });
+    const wrong = [...new Set((c["ちがう"] || []).map(w => w.trim()))].filter(w => w && w !== ans).slice(0, 5), note = get("解説");
+    const fr = [{ role: "body", blocks: front }]; if (get("ヒント")) fr.push({ role: "hint", blocks: [text(get("ヒント"))] });
+    const q = { id: `${did}-${String(i).padStart(4, "0")}`, unit: c.unit || name, tags: [t("tag")] }; if (source) q.source = source; let bf;
+    if (wrong.length) { const opts = [ans, ...wrong].map((s, n) => ({ s, n, r: Math.random() })).sort((a, b) => a.r - b.r); q.type = "choice"; q.choices = opts.map((o, k) => ({ id: "c" + k, blocks: [text(o.s)] })); q.answerChoiceId = "c" + opts.findIndex(o => o.n === 0);
+      bf = note || back.length ? [{ role: "explanation", blocks: [...(note ? [text(note)] : []), ...back] }] : []; }
+    else { q.type = "card"; bf = [{ role: "body", blocks: [text(ans), ...back] }]; if (note) bf.push({ role: "explanation", blocks: [text(note)] }); }
+    q.faces = { front: { fields: fr }, back: { fields: bf } }; questions.push(q);
+  }
+  const deck = { disciplineId: did, subject: t("subject"), name, lang, questions };
+  return { blob: zipStore([["deck.json", JSON.stringify(deck, null, 1)], ["format.json", `{"version":${has3d ? 6 : 5}}`], ...[...media].sort().map(([n, d]) => ["media/" + n, d])]), version: has3d ? 6 : 5, count: questions.length, media: media.size, notes };
+}
+
+/* ---- AI への依頼文 ---- */
+const VOICE = [[/英|TOE|English|ESL/i, "en-US"], [/IELTS/i, "en-GB"], [/イタリア|Italian/i, "it-IT"], [/韓国|Korean|TOPIK/i, "ko-KR"], [/中国|Chinese|Mandarin|HSK/i, "zh-CN"], [/フランス|French|DELF/i, "fr-FR"], [/ドイツ|German/i, "de-DE"], [/スペイン|Spanish|DELE/i, "es-ES"], [/Japanese|JLPT/i, "ja-JP"]];
+const voice = topic => (VOICE.find(([r]) => r.test(topic)) || [])[1];
+
+function promptJa({ src, num: n, kind, topic, range, fig, say, pic, mol }) {
+  const L = [], v = voice(topic) || "en-US";
+  if (src === "mat") { L.push("- 材料: このメッセージに付けた教材（写真・PDF・文章）。教材に書いてあることだけから作る。読めない所は飛ばす。", "- 教材が付いていないときは、問題を作らずに「教材を付けてください」とだけ書く。"); if (topic) L.push(`- 出す所: ${topic}（ここだけから作る）`); }
+  if (src === "talk") { L.push("- 材料: この会話で、ここまでに話した内容。"); if (topic) L.push(`- 出す所: ${topic}（ここだけから作る）`); }
+  if (src === "sub") L.push("- 科目・試験: " + (topic || "（ここに書く）"), "- 範囲: " + (range || "試験によく出る所"));
+  if (src === "word") L.push("- 言葉とレベル: " + (topic || "（ここに書く）"), "- 範囲・単語: " + (range || "よく使う単語"), "- 形: 外国語を見て（聞いて）日本語の意味を答える一問一答。問題は単語だけ。解説に例文と訳を入れる");
+  const given = src === "mat" || src === "talk", whole = n === "auto" && given;   // 材料をもれなく。残りも書かせる
+  L.push("- 問題の数: " + (n !== "auto" ? (given ? `多くて${n}。大事な所から選ぶ。材料が少なければ、少ないまま終える（似た問題で増やさない）` : n) : src === "sub" ? "決めない。まず覚えたほうがよい大事な点だけを選ぶ。多くても20" : src === "word" ? "単語が書いてあれば、その全部を1つずつ。範囲だけなら20" : "決めない。大事な点を、もれなく1つずつ問題にする。細かすぎる点や、同じことのくり返しは問題にしない"));
+  if (src !== "word") L.push("- 形: " + { mix: "4択と一問一答を、半分ずつくらい", choice: "全部4択", card: "全部一問一答" }[kind]);
+  if (say) L.push(`- 声: 外国語の言葉に読み上げを付ける（${v}）`);
+  if (fig) L.push("- 図: 全体の4分の1くらいの問題に、答えを見たあとに出る図を付ける。四角・丸・線・矢印・文字で正しく描ける物を選ぶ");
+  if (pic) L.push("- イラスト: 絵があると覚えやすい問題を、9つまで選ぶ。身近な場面や、たとえの絵だけにする。形の正しさが大事な物（体のつくり・地図・回路・分子・グラフ）は選ばない");
+  if (mol) L.push("- 3D: 分子の形が大事な問題に付ける");
+  const rows = ["問題: 訊くこと", "答え: 正解", "ちがう: まちがいの選択肢（4択のときだけ。1行に1つずつ、3行書く）", "ヒント: 答えそのものは書かない", "解説: なぜそうなるか"];
+  if (say) rows.push(`読み上げ: 表 ${v}（外国語を声で聞かせるとき。「表」か「裏」と、言語の記号）`);
+  if (fig) rows.push("裏の図: <svg …>…</svg>（答えを見たあとに出る図）");
+  if (pic) rows.push("絵: 絵にする場面（人が見て分かる場面を短く。文字は入れない。答えを見たあとに出る）");
+  if (mol) rows.push("立体: carbon dioxide（分子の英語名を1つだけ。空白はそのまま）");
+  if (src === "mat") rows.push("元: 2ページ「…」（必ず書く。ページと、元になった文をそのまま短く）");
+  return `あなたは、勉強の問題を作る先生です。下の「作る物」に合わせて、問題集を、「書き方」のとおりの文字で書いてください。
+
+# 作る物
+${L.join("\n")}
+
+# よい問題の決まり
+1. 1つの問題で訊くことは1つ。答えは短く、1つに決まる。
+2. 問題だけ読んで、何を訊いているか分かるように書く。「上の文章で」「この資料の①」「図2で」は使わない（解く人に、教材は見えない）。
+3. 4択のちがう選択肢は、よくある勘違いから作る。正解だけ長くしない。
+4. 解説は1〜3文。なぜそうなるかを書く。
+5. 自信が無いことは書かない。確かでない所は、その問題を作らない。
+6. 同じことを訊く問題を2つ作らない。答えを問題の文に書かない。
+
+# 書き方（この形をくずさない。アプリが読み取ります）
+- 返事は文字だけで書き、全体を1つのコードブロックに入れる。カードやクイズを画面に出す機能・キャンバス・ファイル作りは使わない。前置き・感想・まとめも書かない。
+- 1行目は「デッキ: 」と問題集の名前。話題が変わる所に「章: 」の行を入れる。
+- 問題と問題の間は --- だけの行で区切る。
+- 1つの問題の中で使える行は次のとおり。「問題」と「答え」は必ず書く。ほかは要るときだけ書く。
+
+${rows.join("\n")}
+
+- 数式は $…$ の中に LaTeX で書く。
+${whole ? `- 1回の返事に書くのは30問まで。最後の2行は、材料を見直してから、次のどちらかを書く。
+  - 大事な所を全部問題にしたとき: 「残り: なし」と、次の行に「おわり: 書いた問題の数」
+  - まだ問題にしていない所があるとき: 「残り: 」のあとに、まだの所を短く書き、次の行に「つづく」` : `- 最後の行に「おわり: 」と、書いた問題の数を書く。
+- 長くて途中で切れそうなら、問題の区切りで止めて、最後の行に「つづく」と書く。`}
+- 「続き」と言われたら、「章: 」の行から、次の問題を同じ形で書く。
+${fig ? `
+# 図の決まり
+- viewBox="0 0 400 300" で、最初に白い四角を全面に敷く。線の太さは2以上、文字の大きさは16以上。文字どうしや線と重ねない。枠からはみ出さない。
+- 使うのは rect, circle, ellipse, line, polyline, polygon, path, text, g, defs, marker だけ。
+- 1つの図は「裏の図: 」で始まる1行に書く。問題や答えの行に続けて書かない。
+- 図の中の名前・向き・数は、答えや解説と同じにする。
+` : ""}
+# 見本
+\`\`\`
+デッキ: 高校化学 物質の状態
+章: 状態変化
+問題: 固体から直接気体になる変化を何という？
+答え: 昇華
+ちがう: 蒸発
+ちがう: 融解
+ちがう: 凝縮
+解説: ドライアイスが液体にならずに二酸化炭素の気体になるのが代表例。
+---
+問題: 「状態」を英語で言うと？
+答え: state
+${whole ? "残り: なし\n" : ""}おわり: 2
+\`\`\``;
+}
+
+function promptEn({ src, num: n, kind, topic, range, fig, say, pic, mol }) {
+  const L = [], v = voice(topic) || "the code of that language, such as es-ES";
+  if (src === "mat") { L.push("- Material: what is attached to this message (photos, PDF, or text). Use only what the material says. Skip anything you cannot read.", "- If nothing is attached, do not write any questions. Just write \"Please attach your material.\""); if (topic) L.push(`- Part to use: ${topic} (use only this part)`); }
+  if (src === "talk") { L.push("- Material: what we have discussed in this chat so far."); if (topic) L.push(`- Part to use: ${topic} (use only this part)`); }
+  if (src === "sub") L.push("- Subject or exam: " + (topic || "(write it here)"), "- Topic: " + (range || "what the exam asks most often"));
+  if (src === "word") L.push("- Language and level: " + (topic || "(write it here)"), "- Topic or words: " + (range || "common words"), "- Style: question and answer. The question is only the foreign word; the answer is its meaning in English. Put an example sentence and its translation in \"Why\"");
+  const given = src === "mat" || src === "talk", whole = n === "auto" && given;
+  L.push("- Number of questions: " + (n !== "auto" ? (given ? `at most ${n}. Start with what matters most. If there is not enough material, stop early (do not add similar questions to reach the number)` : n) : src === "sub" ? "you decide. Choose only the key points worth learning first, at most 20" : src === "word" ? "if words are listed, one question for every word. If there is only a topic, 20" : "you decide. Write one question for every key point and miss none. Leave out tiny details and repeats"));
+  if (src !== "word") L.push("- Style: " + { mix: "about half multiple choice and half question-and-answer", choice: "all multiple choice", card: "all question-and-answer" }[kind]);
+  if (src !== "word") L.push(src === "sub" ? "- Language: English, unless the subject calls for another language" : "- Language: the same language as the material");
+  if (say) L.push(`- Voice: have the foreign words read aloud (${v})`);
+  if (fig) L.push("- Diagrams: for about a quarter of the questions, add a diagram that is shown after the answer. Choose things you can draw correctly with boxes, circles, lines, arrows, and text");
+  if (pic) L.push("- Pictures: choose up to 9 questions that are easier to remember with a picture. Use only everyday scenes or metaphors. Do not choose anything whose exact shape matters (anatomy, maps, circuits, molecules, graphs)");
+  if (mol) L.push("- 3D: add it where the shape of a molecule matters");
+  const rows = ["Question: what you are asking", "Answer: the correct answer", "Wrong: a wrong choice (multiple choice only; three lines, one choice on each)", "Hint: do not give the answer itself", "Why: why it is so"];
+  if (say) rows.push(`Read aloud: front ${voice(topic) || "es-ES"} (to hear the foreign word; "front" or "back", then the language code)`);
+  if (fig) rows.push("Back figure: <svg …>…</svg> (shown after the answer)");
+  if (pic) rows.push("Picture: the scene to draw (short, easy to recognize, no text in it; shown after the answer)");
+  if (mol) rows.push("Model: carbon dioxide (one molecule name in English, with its spaces)");
+  if (src === "mat") rows.push("Source: page 2 \"…\" (always write this: the page, and the sentence it comes from, copied exactly and kept short)");
+  return `You are a teacher who writes study questions. Write a question set for "What to make" below, as plain text, exactly as "Format" says.
+
+# What to make
+${L.join("\n")}
+
+# Rules for good questions
+1. Ask one thing per question. The answer is short, and there is only one.
+2. The question must make sense on its own. Do not write "in the passage above", "in Figure 2", or "according to the text" (the person answering cannot see the material).
+3. Wrong choices come from common mistakes. Do not make the right choice the longest.
+4. The explanation is 1 to 3 sentences and says why.
+5. Do not write anything you are unsure of. If a fact is uncertain, leave that question out.
+6. Do not ask the same thing twice. Do not put the answer in the question.
+
+# Format (an app reads this, so keep it exact)
+- Reply in plain text only, with everything inside one code block. Do not use any feature that shows cards or quizzes on screen, a canvas, or file creation. No introduction, comments, or summary.
+- The first line is "Deck: " and the name of the question set. Add a "Chapter: " line where the topic changes.
+- Separate questions with a line that has only ---
+- These are the only lines you can use in a question. "Question" and "Answer" are required. Use the others only when needed. Keep these labels in English even if the questions are in another language.
+
+${rows.join("\n")}
+
+- Write math in LaTeX inside $…$.
+${whole ? `- Write at most 30 questions in one reply. Then look through the material again and end with one of these two pairs of lines.
+  - If every key point has a question: "Remaining: none", then on the next line "End: " and the number of questions you wrote
+  - If something is not covered yet: "Remaining: " and a short note of what is left, then on the next line "To be continued"` : `- The last line is "End: " and the number of questions you wrote.
+- If the reply is about to get cut off, stop at the end of a question and write "To be continued" as the last line.`}
+- If I say "continue", start with a "Chapter: " line and write the next questions in the same format.
+${fig ? `
+# Rules for diagrams
+- Use viewBox="0 0 400 300" and start with a white rectangle over the whole area. Lines at least 2 wide, text at least 16. Text must not overlap other text or lines, or go outside the frame.
+- Use only rect, circle, ellipse, line, polyline, polygon, path, text, g, defs, marker.
+- Write each diagram on one line that starts with "Back figure: ". Do not put it on the question or answer line.
+- Names, directions, and numbers in the diagram must match the answer and the explanation.
+` : ""}
+# Example
+\`\`\`
+Deck: Chemistry: states of matter
+Chapter: Changes of state
+Question: What is it called when a solid turns directly into a gas?
+Answer: Sublimation
+Wrong: Evaporation
+Wrong: Melting
+Wrong: Condensation
+Why: Dry ice is the classic example. It becomes carbon dioxide gas without ever being a liquid.
+---
+Question: What is the Spanish word for "state"?
+Answer: estado
+${whole ? "Remaining: none\n" : ""}End: 2
+\`\`\``;
+}
+
+const CONT = { ja: `続き。材料を最初から見直して、まだ問題にしていない大事な所を、さっきと同じ書き方で、続きの問題として書いてください。もう書いた問題は、くり返さないでください。話題が変わる所には、前と同じ名前の「章: 」の行も入れてください。もう無いときは「残り: なし」とだけ書いてください。`,
+  en: `Continue. Look through the material again from the start, and write questions for the key points that are not covered yet, in the same format as before. Do not repeat questions you have already written. Add a "Chapter: " line where the topic changes, using the same names as before. If nothing is left, write only "Remaining: none".` };
+
+const listJa = cards => cards.map((c, i) => `${i + 1}. ${c["問題"][0]} → ${c["答え"][0]}${c["ちがう"] ? `（ちがう: ${c["ちがう"].join(" / ")}）` : ""}`).join("\n");
+const listEn = cards => cards.map((c, i) => `${i + 1}. ${c["問題"][0]} → ${c["答え"][0]}${c["ちがう"] ? ` (wrong choices: ${c["ちがう"].join(" / ")})` : ""}`).join("\n");
+const CHECK = { ja: cards => `下は、問題と答えの一覧です（番号. 問題 → 答え）。あなたは点検する先生です。これで勉強する人が、まちがったことを覚えないようにするのが目的です。
+1枚ずつ、答えが本当に正しいか、答えが1つに決まるかを確かめてください。合っている物は書かないでください。
+次の形で、直すほうがよい物だけを、文字で書いてください。前置きは書かない。
+
+直す: 番号
+理由: 1文
+新しい問題: …（変えるときだけ）
+新しい答え: …（変えるときだけ）
+---
+消す: 番号（直しようがないとき）
+理由: 1文
+---
+最後の行に「おわり」と書く。
+
+# 一覧
+${listJa(cards)}`,
+  en: cards => `Below is a list of questions and answers (number. question → answer). You are a teacher checking them, so that the person studying does not learn anything wrong.
+For each one, check that the answer is really correct and that there is only one possible answer. Do not mention the ones that are fine.
+Write only the ones that should change, as plain text in this format. No introduction.
+
+Fix: number
+Reason: one sentence
+New question: … (only if it changes)
+New answer: … (only if it changes)
+---
+Remove: number (if it cannot be fixed)
+Reason: one sentence
+---
+Write "End" as the last line.
+
+# List
+${listEn(cards)}` };
+
+const PICS = { ja: (p, w, h) => `画像を1枚だけ作ってください。
+- 1枚を、横${w}・縦${h}の同じ大きさの${w * h}マスに分ける。マスとマスの間は、まっすぐな白いすきま（はばは全体の2%くらい）。外がわにも同じ白いふちを付ける。
+- 1マスに絵を1つ。中心に大きく描き、となりのマスにはみ出さない。${p.length < w * h ? "余ったマスは、真っ白のままにする。" : ""}
+- 文字・番号・記号は入れない。
+- 全部のマスを同じ絵がら（やわらかい色の、すっきりしたイラスト）でそろえる。
+- 左上から右へ、上の段から順に: ${p.map((x, i) => `${i + 1} ${x}`).join(" / ")}`,
+  en: (p, w, h) => `Make exactly one image.
+- Divide it into ${w * h} equal cells, ${w} across and ${h} down. Leave straight white gaps between the cells (about 2% of the width) and the same white border around the outside.
+- One picture per cell, large and centered. Nothing crosses into the next cell.${p.length < w * h ? " Leave unused cells completely white." : ""}
+- No text, numbers, or symbols.
+- Use the same style in every cell: a clean illustration in soft colors.
+- From the top left, left to right and then down: ${p.map((x, i) => `${i + 1} ${x}`).join(" / ")}` };
+</script>
+<script>
+"use strict";
+/* ---- 画面 ---- */
+const SHOW_3D = false;                            // アプリの 1.1 が出たら true にする（1.0 は 3D 入りのデッキを開けない）
+const $ = id => document.getElementById(id), val = n => document.querySelector(`input[name=${n}]:checked`).value;
+const el = (tag, c, s) => { const e = document.createElement(tag); if (c) e.className = c; if (s !== undefined) e.textContent = s; return e; };
+let cards = [], more = false, notesNow = [], deckNow = "", from = "mat", msgNow = null;
+const request = () => { const src = val("src"), word = src === "word";
+  return (lang === "ja" ? promptJa : promptEn)({ src, num: val("num"), kind: val("kind"), topic: $("topic").value.trim(), range: $("range").value.trim(), fig: $("xfig").checked && !word, say: $("xsay").checked || word, pic: $("xpic").checked, mol: SHOW_3D && $("xmol").checked }); };
+function refresh() {
+  const s = val("src"), nb = s === "nb", n = val("num"), [a, b, c, d] = T[lang].label[s] || [];
+  document.querySelectorAll(".ai").forEach(e => e.hidden = nb); document.querySelectorAll(".nb").forEach(e => e.hidden = !nb);
+  $("h2").textContent = t(nb ? "h2nb" : "h2"); $("h3").textContent = t(nb ? "h3nb" : "h3");
+  $("how").replaceChildren(...(nb ? T[lang].nbHow : [T[lang].how[s], t("how2"), t("how3")]).map(x => el("li", "", x)));
+  if (nb) return;
+  $("f1").firstElementChild.textContent = a; $("topic").placeholder = b; $("f2").hidden = !c; if (c) { $("f2").firstElementChild.textContent = c; $("range").placeholder = d; }
+  $("fkind").hidden = s === "word"; $("lfig").hidden = s === "word"; $("lsay").hidden = s === "word"; $("lmol").hidden = !SHOW_3D;
+  $("numhow").textContent = n === "auto" ? T[lang].many[s] : s === "mat" || s === "talk" ? t("atMost", n) : ""; $("prompt").textContent = request();
+}
+function setLang(next) {
+  lang = next; document.documentElement.lang = lang; document.title = t("title") + " | Dopagaki Study";
+  document.querySelectorAll("[data-t]").forEach(e => e.textContent = t(e.dataset.t)); document.querySelectorAll("[data-n]").forEach(e => e.textContent = t("n", e.dataset.n));
+  const o = lang === "ja" ? "en" : "ja"; $("other").textContent = t("other"); $("other").lang = o; $("other").href = "#" + o;
+  $("home").href = "index.html" + (lang === "en" ? "#en" : ""); $("support").href = "support.html" + (lang === "en" ? "#en" : "");
+  $("reply").placeholder = t("pasteHere"); $("reply").setAttribute("aria-label", t("reply")); $("picfile").setAttribute("aria-label", t("picFile"));
+  const sel = $("nbsay"), was = sel.value; sel.replaceChildren(new Option(t("none"), ""), ...Object.entries(T[lang].langs).map(([k, v]) => new Option(v, k))); sel.value = was;
+  $("foot3d").hidden = !SHOW_3D; $("make").textContent = t("make"); $("make").className = "main gap"; refresh(); say(...(msgNow || [])); if (cards.length) show();
+}
+const wanted = () => ({ "#en": "en", "#ja": "ja" })[location.hash] || (/^ja/i.test(navigator.language) ? "ja" : "en");
+addEventListener("hashchange", () => setLang(wanted()));
+$("s1").addEventListener("input", e => { if (e.target.name === "src") say(); refresh(); });
+async function put(text, btn, done) {
+  try { await navigator.clipboard.writeText(text); } catch { const a = el("textarea"); a.value = text; document.body.append(a); a.select(); document.execCommand("copy"); a.remove(); }
+  const key = btn.dataset.now || btn.dataset.t; btn.textContent = t(done); clearTimeout(btn.timer); btn.timer = setTimeout(() => btn.textContent = t(btn.dataset.now || key), 2500);
+}
+function say(...m) { msgNow = m[0] ? m : null; $("msg").replaceChildren(...(m[0] ? [el("div", "note", t(...m))] : [])); }
+$("copy").onclick = e => put(request(), e.target, "copied");
+$("paste").onclick = async () => { try { const s = await navigator.clipboard.readText(); if (s.trim()) { $("reply").value = s; take(s); } else say("empty"); } catch { $("reply").focus(); say("longPress"); } };
+$("reply").addEventListener("input", () => { clearTimeout(take.timer); take.timer = setTimeout(() => take($("reply").value), 400); });
+const jump = () => $("s4").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+function take(raw) {
+  say(); const text = toJa(raw), fixes = parseReview(text);
+  if (fixes.length && cards.length && !/^\s*問題\s*[::]/m.test(text)) { cards.forEach(c => delete c.fix); fixes.forEach(f => { if (cards[f.n - 1]) cards[f.n - 1].fix = f; }); $("reply").value = ""; show(); say("reviewed", cards.filter(c => c.fix).length); return; }
+  const r = parseReply(text); r.cards.forEach(c => { if (c["図"]) { c["裏の図"] = c["裏の図"] || c["図"]; delete c["図"]; } });   // AI が描いた図は、答えの側にだけ出す
+  if (!r.cards.length) { if (cards.length && /残り\s*[::]\s*なし/.test(text)) { more = false; notesNow = []; $("reply").value = ""; show(); say("noMore"); } else if (text.trim()) say("noCards"); return; }
+  if (more && cards.length && (!r.deck || likeness(r.deck, deckNow) > .5)) { const u = cards[cards.length - 1].unit; r.cards.forEach(c => c.unit = c.unit || u); cards = cards.concat(r.cards); $("reply").value = ""; } else { cards = r.cards; deckNow = r.deck; $("name").value = r.deck || t("noName"); }
+  from = val("src"); more = r.more; notesNow = r.notes; inspect(cards); show(); mols(); jump();
+}
+$("nbfile").onchange = async e => {
+  const f = e.target.files[0]; if (!f) return; say(); const got = parseCsv(await f.text());
+  if (!got.length) { say("noCsv"); return; }
+  cards = got; more = false; notesNow = []; from = "nb"; deckNow = f.name.replace(/\.[^.]+$/, "").trim(); $("name").value = deckNow || t("noName"); voiceAll(); inspect(cards); show(); jump();
+};
+const voiceAll = () => cards.forEach(c => { if ($("nbsay").value) c["読み上げ"] = ["表 " + $("nbsay").value]; else delete c["読み上げ"]; });
+$("nbsay").onchange = () => { if (from === "nb" && cards.length) { voiceAll(); show(); } };
+async function mols() { for (const c of cards) if (SHOW_3D && c["立体"] && c.mol === undefined) { c.mol = null; try { c.mol = await molecule(c["立体"][0]); } catch {} c.mol = c.mol || false; inspect(cards); show(); } }
+const tidy = s => s.replace(/\$([^$]*)\$/g, (_, x) => x.replace(/\\(?:ce|mathrm|text)\{([^}]*)\}/g, "$1").replace(/\\(times|cdot)/g, "×").replace(/\\(?:right|long)arrow|\\to/g, "→").replace(/[{}\\]/g, ""));
+function show() {
+  const on = cards.filter(c => !c.off), count = f => on.filter(f).length, fig = count(c => c["図"] || c["裏の図"]), says = count(c => c["読み上げ"]), mol = count(c => c.mol), pic = count(c => c.pic), nb = from === "nb", label = (b, k) => { b.dataset.now = k; b.textContent = t(k); };
+  $("s4").hidden = $("s5").hidden = !cards.length; $("out").replaceChildren(); $("make").disabled = !on.length;
+  $("sum").replaceChildren(...[lang === "ja" ? t("n", on.length) : `${on.length} card${on.length === 1 ? "" : "s"}`, fig && t("sumFig", fig), says && t("sumSay", says), pic && t("sumPic", pic), mol && t("sumMol", mol)].filter(Boolean).map(x => el("span", "", x)));
+  $("notes").replaceChildren(...notesNow.concat(fig ? [["figWarn"]] : []).map(x => el("div", "note", t(...x)))); $("picbox").hidden = !cards.some(c => c["絵"]);
+  $("again").hidden = nb; $("cont").hidden = from === "word" && !more; label($("cont"), more ? "more" : "missed");
+  $("cards").replaceChildren(...cards.map((c, i) => { const d = el("div", "c" + (c.off ? " off" : "")), g = k => (c[k] || [""])[0];
+    d.append(el("div", "q", `${i + 1}. ${tidy(g("問題"))}`)); const add = s => { const x = s && safeSvg(s); if (x) { const im = el("img"); im.src = svgUrl(x); im.alt = t("figAlt"); d.append(im); } };
+    const figs = (at, to, k) => { if (!g(at)) return; add(g(at)); const x = el("button", "mv", t("figOff")), m = el("button", "mv", t(k)); x.onclick = () => { delete c[at]; show(); }; m.onclick = () => { c[to] = c[at]; delete c[at]; show(); }; d.append(x, " ", m); };
+    figs("図", "裏の図", "toBack"); d.append(el("div", "a", t("a") + tidy(g("答え")))); figs("裏の図", "図", "toFront"); if (c.mol) add(c.mol.svg); if (c.pic) { const im = el("img"); im.src = c.url || (c.url = URL.createObjectURL(new Blob([c.pic], { type: "image/jpeg" }))); im.alt = g("絵"); d.append(im); }
+    if (c["ちがう"]) d.append(el("div", "w", t("w") + c["ちがう"].map(tidy).join(" / "))); if (g("解説")) d.append(el("div", "e", tidy(g("解説")))); if (g("元")) d.append(el("div", "s", t("src") + g("元")));
+    c.flags.forEach(x => d.append(el("div", "note", t(...x))));
+    if (c.fix) { const f = el("div", "fix"), has = c.fix["新しい問題"] || c.fix["新しい答え"]; f.append(el("div", "", t(c.fix.kind === "消す" ? "fixDel" : "fixEdit") + " " + (c.fix["理由"] || ""))); if (c.fix["新しい問題"]) f.append(el("div", "", t("newQ") + c.fix["新しい問題"])); if (c.fix["新しい答え"]) f.append(el("div", "", t("newA") + c.fix["新しい答え"]));
+      const r = el("div", "row"), y = el("button", "main", t(has ? "fix" : "off")), n = el("button", "", t("keep")); y.onclick = () => { if (has) { if (c.fix["新しい問題"]) c["問題"] = [c.fix["新しい問題"]]; if (c.fix["新しい答え"]) c["答え"] = [c.fix["新しい答え"]]; } else c.off = true; delete c.fix; inspect(cards); show(); }; n.onclick = () => { delete c.fix; show(); }; r.append(y, n); f.append(r); d.append(f); }
+    const u = el("button", "use", t(c.off ? "back" : "off")); u.setAttribute("aria-label", `${u.textContent} ${i + 1}`); u.onclick = () => { c.off = !c.off; show(); }; d.append(u); return d; }));
+}
+$("cont").onclick = e => { more = true; put(CONT[lang], e.target, "copiedSame"); };
+$("recheck").onclick = e => put(CHECK[lang](cards), e.target, "copiedSame");
+const pics = () => cards.filter(c => c["絵"]).slice(0, 9), grid = n => n <= 1 ? [1, 1] : n <= 4 ? [2, 2] : n <= 6 ? [3, 2] : [3, 3];
+$("piccopy").onclick = e => { const p = pics(); put(PICS[lang](p.map(c => c["絵"][0]), ...grid(p.length)), e.target, "copied"); };
+$("picfile").onchange = async e => { const f = e.target.files[0]; if (!f) return; const p = pics(), r = await cutSheet(f, p.length); if (!r.pics.length) { say("picBad", p.length, r.cols, r.rows); $("msg").scrollIntoView({ block: "center" }); return; } p.forEach((c, i) => { c.pic = r.pics[i]; delete c.url; }); show(); };
+$("make").onclick = async e => {
+  const b = e.target; b.disabled = true; b.textContent = t("making"); const name = $("name").value.trim() || t("noName"), r = await buildDopa(name, cards.filter(c => !c.off), from === "mat" || from === "nb" ? t("own") : "");
+  b.disabled = false; b.textContent = t("again"); b.className = "gap"; const file = new File([r.blob], name.replace(/[\/\\:*?"<>|]/g, "_") + ".dopa", { type: "application/octet-stream" }), out = $("out");
+  out.replaceChildren(el("p", "done", t("done", r.count, Math.max(1, Math.round(r.blob.size / 1024)))), ...r.notes.map(x => el("div", "note", t(...x)))); if (r.version > 5) out.append(el("div", "note", t("v11")));
+  const a = el("a", "btn main gap", t("save")); a.href = URL.createObjectURL(file); a.download = file.name;
+  const how = el("ol", "how"), phone = /iPhone|iPad/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  how.append(...T[lang][phone ? "phone" : "pc"].map(x => el("li", "", x))); out.append(a, how);
+};
+setLang(wanted());
+</script>
+</body>
+</html>
